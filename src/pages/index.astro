@@ -7,7 +7,7 @@ import Button from '../components/ui/Button.astro';
 import Badge from '../components/ui/Badge.astro';
 import ServicesIncluded from '../components/ServicesIncluded.astro';
 import HowWeWork from '../components/HowWeWork.astro';
-import { getImageUrl } from '../lib/supabase';
+import { getImageUrl, getSrcSet } from '../lib/supabase';
 import { getSiteContent, cardDest } from '../lib/site-content';
 import { QUOTE_URL, waLink } from '../lib/contact';
 
@@ -16,6 +16,7 @@ const heroLaForestada = `${HERO_BASE}/la-forestada.webp`;
 const heroMariaI      = `${HERO_BASE}/maria-i.webp`;
 const heroPampaIII    = `${HERO_BASE}/pampa-iii.webp`;
 const heroAurelia     = `${HERO_BASE}/aurelia.webp`;
+const HERO_MOBILE     = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/1ebbf264-8e59-4127-95a0-d49b2df5c546/1779382648915-0clll236b14.png';
 
 // Las tarjetas ya vienen filtradas: las que apuntan a una sección sin contenido
 // no se muestran (las reglas viven en lib/site-content.ts, que comparte con el
@@ -38,6 +39,7 @@ const STATS = [
   pathname="/"
   preloadHero={true}
   heroImage={heroLaForestada}
+  heroImageMobile={HERO_MOBILE}
 >
 
   <!-- HERO -->
@@ -55,7 +57,7 @@ const STATS = [
         <div class="hb-corner"><span class="hb-corner-ia">IA</span><div class="hb-corner-div"></div><span class="hb-corner-text">Inmobiliaria<br>Añelo</span></div>
       </div>
       <div class="hb-scene" id="hb-s1">
-        <div class="hb-kb"><img src={getImageUrl(heroMariaI, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="lazy" decoding="async" style="object-position:center 60%"></div>
+        <div class="hb-kb"><img src={getImageUrl(heroMariaI, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low" style="object-position:center 60%"></div>
         <div class="hb-vig-v"></div><div class="hb-vig-h"></div>
         <div class="hb-wipe"></div>
         <div class="hb-label">
@@ -66,7 +68,7 @@ const STATS = [
         <div class="hb-corner"><span class="hb-corner-ia">IA</span><div class="hb-corner-div"></div><span class="hb-corner-text">Inmobiliaria<br>Añelo</span></div>
       </div>
       <div class="hb-scene" id="hb-s2">
-        <div class="hb-kb"><img src={getImageUrl(heroPampaIII, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="lazy" decoding="async" style="object-position:center 35%"></div>
+        <div class="hb-kb"><img src={getImageUrl(heroPampaIII, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low" style="object-position:center 35%"></div>
         <div class="hb-vig-v"></div><div class="hb-vig-h"></div>
         <div class="hb-wipe"></div>
         <div class="hb-label">
@@ -77,7 +79,7 @@ const STATS = [
         <div class="hb-corner"><span class="hb-corner-ia">IA</span><div class="hb-corner-div"></div><span class="hb-corner-text">Inmobiliaria<br>Añelo</span></div>
       </div>
       <div class="hb-scene" id="hb-s3">
-        <div class="hb-kb"><img src={getImageUrl(heroAurelia, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="lazy" decoding="async" style="object-position:center 55%"></div>
+        <div class="hb-kb"><img src={getImageUrl(heroAurelia, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low" style="object-position:center 55%"></div>
         <div class="hb-vig-v"></div><div class="hb-vig-h"></div>
         <div class="hb-wipe"></div>
         <div class="hb-label">
@@ -88,6 +90,15 @@ const STATS = [
         <div class="hb-corner"><span class="hb-corner-ia">IA</span><div class="hb-corner-div"></div><span class="hb-corner-text">Inmobiliaria<br>Añelo</span></div>
       </div>
     </div>
+    <!-- Fondo mobile: misma foto que antes, pero optimizada (WebP a medida).
+         Antes era un background CSS con el PNG original de 2,5 MB. -->
+    <img
+      class="min-[769px]:hidden absolute inset-0 w-full h-full object-cover opacity-40"
+      src={getImageUrl(HERO_MOBILE, { width: 828, quality: 60 })}
+      srcset={getSrcSet(HERO_MOBILE, [640, 828, 1080], 60)}
+      sizes="100vw"
+      alt="" width="828" height="1100" fetchpriority="high" decoding="async"
+    />
     <div class="hero-overlay"></div>
 
     <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 md:pt-16 md:pb-40">
@@ -364,16 +375,14 @@ const STATS = [
     requestAnimationFrame(tick);
   }
 
-  // Start once all scene images have loaded
-  var imgs    = document.querySelectorAll('#hero-bg img');
-  var pending = imgs.length;
-  if (pending === 0) { requestAnimationFrame(tick); return; }
-
-  function onDone() { if (--pending <= 0) requestAnimationFrame(tick); }
-  imgs.forEach(function(img) {
-    if (img.complete) { onDone(); }
-    else { img.addEventListener('load', onDone); img.addEventListener('error', onDone); }
-  });
+  // Arranca apenas carga la PRIMERA escena. Antes esperaba las cuatro fotos
+  // (~750 KB) y el hero quedaba vacío varios segundos; las otras tres llegan
+  // mucho antes de que les toque aparecer (a los 5, 10 y 15 s).
+  var first = document.querySelector('#hb-s0 img');
+  var started = false;
+  function start() { if (!started) { started = true; requestAnimationFrame(tick); } }
+  if (!first || first.complete) start();
+  else { first.addEventListener('load', start); first.addEventListener('error', start); }
 })();
 </script>
 </Layout>

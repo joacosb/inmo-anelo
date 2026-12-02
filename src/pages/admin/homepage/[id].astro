@@ -382,13 +382,40 @@ const cardId = isNew ? '' : rawId;
         showToast(ok ? `✓ ${arr.length} foto${arr.length>1?'s':''} agregada${arr.length>1?'s':''}` : 'Error al guardar', !ok);
       }
 
-      async function uploadFile(file) {
+      /*
+       * Antes de subir, cada foto se achica (lado mayor ≤ 2400 px) y se convierte
+       * a WebP. Los PNG de celular pesaban 2–3 MB y cada vez que Vercel tenía que
+       * generar una variante nueva los bajaba enteros: las fotos aparecían de a
+       * poco. Si el navegador no puede convertirla, o el resultado pesa más, se
+       * sube la original.
+       */
+      async function compressImage(file) {
+        if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return file;
+        try {
+          const bitmap = await createImageBitmap(file);
+          const MAX = 2400;
+          const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+          const w = Math.round(bitmap.width * scale), h = Math.round(bitmap.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+          bitmap.close?.();
+          const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.85));
+          if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file;
+          return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+        } catch (_) {
+          return file;
+        }
+      }
+
+      async function uploadFile(original) {
+        const file = await compressImage(original);
         const ext = file.name.split('.').pop();
         const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
         const path = `homepage/${cardId}/${filename}`;
         const res = await fetch(`${SUPABASE_URL}/storage/v1/object/property-images/${path}`, {
           method: 'POST',
-          headers: { 'apikey':SUPABASE_ANON, 'Authorization':`Bearer ${token}`, 'Content-Type':file.type, 'x-upsert':'false' },
+          headers: { 'apikey':SUPABASE_ANON, 'Authorization':`Bearer ${token}`, 'Content-Type':file.type, 'x-upsert':'false', 'cache-control':'max-age=31536000' },
           body: file,
         });
         if (!res.ok) throw new Error(await res.text());

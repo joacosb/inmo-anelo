@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { getImageUrl } from '../lib/supabase';
+import { getImageUrl, getSrcSet } from '../lib/supabase';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import ContactDock from '../components/ContactDock.astro';
@@ -13,9 +13,11 @@ export interface Props {
   preloadHero?: boolean;
   /** Primera imagen visible del hero (LCP) — se precarga optimizada en desktop. */
   heroImage?: string;
+  /** Foto de fondo del hero en mobile (<769px) — se precarga en esos anchos. */
+  heroImageMobile?: string;
 }
 
-const { title, description, pathname, ogImage = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/hero/maria-i.webp', preloadHero = false, heroImage } = Astro.props;
+const { title, description, pathname, ogImage = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/hero/maria-i.webp', preloadHero = false, heroImage, heroImageMobile } = Astro.props;
 const site = 'https://inmobiliariaanelo.com.ar';
 const canonical = site + pathname;
 const fullOg = ogImage.startsWith('http') ? ogImage : site + ogImage;
@@ -159,6 +161,17 @@ const navItems = [
       media="(min-width: 769px)"
     />
   )}
+  {preloadHero && heroImageMobile && (
+    <link
+      rel="preload"
+      as="image"
+      href={getImageUrl(heroImageMobile, { width: 828, quality: 60 })}
+      imagesrcset={getSrcSet(heroImageMobile, [640, 828, 1080], 60)}
+      imagesizes="100vw"
+      fetchpriority="high"
+      media="(max-width: 768px)"
+    />
+  )}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
@@ -189,6 +202,17 @@ const navItems = [
     if (!a || a.classList.contains('qf-done-link') || typeof gtag !== 'function') return;
     gtag('event', 'whatsapp_click', { event_category: a.dataset.track || location.pathname });
     gtag('event', 'conversion', { send_to: 'AW-17170667639/kKlFCJvU_JccEPewzvs_', value: 1.0, currency: 'ARS' });
+  });
+
+  // ─── FOTOS: fundido al terminar de cargar ──────────────────────────────
+  // Sólo las lazy que todavía no llegaron (las ya cargadas no parpadean) y
+  // fuera del hero animado, que maneja su propia opacidad.
+  document.querySelectorAll('img[loading="lazy"]').forEach(function (img) {
+    if (img.complete || img.closest('#hero-bg')) return;
+    img.classList.add('img-fade');
+    function done() { img.classList.add('is-loaded'); }
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
   });
 
   // ─── REVEAL ON SCROLL ──────────────────────────────────────────────────

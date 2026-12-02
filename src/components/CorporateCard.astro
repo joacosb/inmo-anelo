@@ -18,7 +18,7 @@ interface Props {
 const { p, section } = Astro.props;
 
 // Anchos de optimización: el carrusel de la card (~display 600px) y el modal (~display 660px).
-const CARD_W  = 900;
+const CARD_W  = 828;   // mismo ancho que el srcset: comparte caché con la foto de portada
 const MODAL_W = 1200;
 
 const tag = section === 'edificios' ? 'Edificio' : 'Complejo';
