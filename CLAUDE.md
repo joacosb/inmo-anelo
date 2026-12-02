@@ -70,6 +70,8 @@ scripts/
   vendor-leaflet.mjs     — copia Leaflet a public/vendor/; corre como `prebuild`
   audit-ui.mjs           — auditoría visual (espaciado, alineación, contraste, desborde)
   check-rls.mjs          — verifica que RLS bloquee escrituras anónimas en Supabase
+  recompress-images.mjs  — convierte las fotos viejas de Storage a WebP ≤2400px y actualiza las URLs
+                           (simula por defecto; --apply necesita SUPABASE_SERVICE_ROLE_KEY en .env)
 ```
 
 ## Convenciones del Sistema de Diseño y CSS (Tailwind CSS v4)
