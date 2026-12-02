@@ -22,11 +22,13 @@ src/
     supabase.ts          — cliente Supabase, tipos (Property, etc.), helpers statusClass/zoneLabel
     site-content.ts      — qué secciones tienen contenido publicado; fuente única de las
                            reglas que apagan bloques, tarjetas y sublinks (fail-open)
+    contact.ts           — teléfono, WhatsApp, email, dirección, waLink(), quoteUrl(): fuente única
+    map.ts               — capa base de los mapas Leaflet (OpenStreetMap; CARTO pide API key)
   env.d.ts               — tipos de Astro.locals (siteContent)
   middleware.ts          — protege /admin/* con cookie sb_token + memo de site-content por request
   pages/
-    index.astro          — homepage estática (hero, portafolio directo sin modal, pasos)
-    corporativo.astro    — SSR, lee propiedades de Supabase (modal de detalle propio)
+    index.astro          — home orientada a empresas: hero, servicios incluidos, portafolio, Pampa III, proceso, CTA
+    corporativo.astro    — SSR: propiedades corporativas (CorporateCard), proceso, FAQ y formulario #cotizar
     alquiler/            — grilla + mapa de alquiler permanente en bg-brand-black
       index.astro
       [slug].astro       — ficha pública con ListingDetail.astro en dark luxury
@@ -35,7 +37,7 @@ src/
       [slug].astro       — ficha pública con ListingDetail.astro en dark luxury
     invertir.astro       — estática
     nosotros.astro       — estática
-    contacto.astro       — estática
+    contacto.astro       — QuoteForm + canales de contacto (lee ?interes= y ?propiedad=)
     admin/
       index.astro        — login (POST → set cookie sb_token)
       logout.astro       — borra cookie, redirige
@@ -46,13 +48,17 @@ src/
         nueva.astro      — alta de nueva propiedad
       homepage/          — gestión del portafolio destacado
   components/
-    Navbar.astro         — navbar fijo, 100% Tailwind. Alto en --nav-h; menú desktop desde xl:flex
+    Navbar.astro         — navbar fijo, 100% Tailwind. Alto en --nav-h; menú desktop desde lg:flex
+    ContactDock.astro    — mobile: barra fija WhatsApp + Cotizar; desktop: botón flotante de WhatsApp
+    QuoteForm.astro      — formulario de cotización: arma el mensaje y lo abre en WhatsApp (o email)
+    CorporateCard.astro  — tarjeta de propiedad corporativa (carrusel + modal de corporativo.astro)
+    ServicesIncluded.astro, HowWeWork.astro, CorporateFaq.astro — bloques compartidos home/corporativo
     Footer.astro         — pie de página unificado (sin mención de marcas secundarias)
     PropertyCard.astro   — tarjeta modular dark luxury (#242420). Soporta enlaces directos y hideStatus
     ListingsBrowser.astro— buscador de /venta/ y /alquiler/ con filtros oscuros y Leaflet
     ListingDetail.astro  — vista de detalle pública en contenedor oscuro con ficha técnica y mapa
   layouts/
-    Layout.astro         — layout público (navbar, footer, WhatsApp float)
+    Layout.astro         — layout público (navbar, footer, ContactDock, tracking delegado de WhatsApp)
     AdminLayout.astro    — layout admin dark luxury (#1B1B18 / #242420) con marca oficial
   styles/
     global.css           — Tailwind v4, tokens @theme centralizados y reseteos globales
@@ -92,10 +98,30 @@ scripts/
   - `@layer base { … }` — tokens `:root`, `html`, `body`. El reseteo `* { margin: 0; padding: 0 }` NO se reescribe: ya lo aplica el preflight de Tailwind. Escribirlo fuera de capa anula todos los `p-*`, `m-*`, `mx-auto` y `space-y-*` del sitio.
   - `@layer components { … }` — todos los estilos legacy por clase (`.hero`, `.prop-card`, `.build-*`, etc.), de modo que las utilidades de Tailwind siempre puedan sobrescribirlos.
 - **Alto del navbar**: única fuente de verdad en `--nav-h` (`:root`). Lo consumen `Navbar.astro` (`h-[var(--nav-h)]`), el offset del contenido en `Layout.astro` (`pt-[var(--nav-h)]`), `html { scroll-padding-top }` para los anclas, `.hero` y `.build-sticky`. Nunca hardcodear `70px` / `88px`.
-- **Navbar y Footer son 100% Tailwind**: `Navbar.astro` y `Footer.astro` no dependen de ninguna regla en `global.css` (no existen `.nav-links`, `.nav-logo`, `.footer-top`, etc.). El menú de escritorio aparece a partir de `xl` (1280px). Era `lg` (1024px), pero con seis items (se sumó Alquiler Permanente) el menú quedaba pegado al logo: a 1024px el hueco entre ambos era 0px. Medido, no estimado — abajo de 1280 va la hamburguesa, que ya lista todo.
+- **Navbar y Footer son 100% Tailwind**: `Navbar.astro` y `Footer.astro` no dependen de ninguna regla en `global.css` (no existen `.nav-links`, `.nav-logo`, `.footer-top`, etc.). El menú de escritorio aparece a partir de `lg` (1024px). Para que entre, "Inicio" no es un item (el logo lleva a la home; el drawer mobile sí lo lista) y las etiquetas son cortas (Empresas, Comprar, Alquilar, Invertir, Nosotros + CTA "Cotizar alojamiento"). Medido: a 1024px quedan ~27px entre logo y menú. Si sumás un item, volvé a medir.
 - **Un solo ancho de contenido**: `--content-max` (80rem / 1280px). En markup Tailwind se usa `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`; en markup legacy, la clase equivalente `.container-site`. Toda sección de ancho completo lleva un contenedor adentro: la sección pone fondo y padding vertical, el contenedor pone ancho y gutter. Nunca gutters en porcentaje (`padding: 0 8%`), que desalinean respecto del resto de la página.
 - **Superficies**: el sitio es dark luxury y la tipografía legacy (`.section-title`, `.section-sub`, `.section-label`) está pensada para fondo claro. Todo bloque oscuro lleva `on-dark`; todo bloque claro lleva `on-light`. Sin eso, `.section-title` queda `#1B1B18` sobre `#1B1B18` (invisible). El dorado `--color-brand-gold` sólo se usa sobre fondo oscuro: sobre blanco da 2.3:1.
 - **WhatsApp**: una sola identidad en todo el sitio — `--color-wa` / `--color-wa-hover` con texto `--color-wa-ink` (nunca blanco: da 2:1). En Tailwind, `bg-wa text-wa-ink hover:bg-wa-hover`.
+
+## Público principal y conversión
+
+- **El foco del sitio son empresas que buscan alojamiento para su personal.** "Empresas" va
+  primero en el menú, el CTA fijo es "Cotizar alojamiento" y la home habla a compras/logística.
+  Inversión, venta y alquiler permanente siguen, pero en segundo plano.
+- **Todo CTA de cotización apunta a `quoteUrl()`** (`/contacto/?interes=alquiler-corporativo#cotizar`);
+  con `quoteUrl(nombre)` además precarga la propiedad en el mensaje.
+- **No hay backend de formularios.** `QuoteForm` valida, arma un mensaje ordenado y lo abre en
+  WhatsApp (o mailto). Nunca dejar un `<form>` sin handler: el envío por defecto (GET) mete los
+  datos personales en la URL y Google Analytics los registra.
+- **Conversiones**: un listener delegado en `Layout.astro` dispara `whatsapp_click` + la conversión
+  de Google Ads en *cualquier* click a `wa.me`. No agregar `onclick="gtag(...)"` en los links
+  (contaría doble). `data-track="..."` define la categoría del evento. El formulario dispara
+  `generate_lead` + conversión por su cuenta.
+- **Copy**: sólo afirmaciones que la inmobiliaria ya publica (24 hs para cotizar, contrato mínimo
+  de 1 mes, servicios incluidos, contrato a nombre de la empresa, capacidades de cada propiedad).
+  Nada de precios, facturación u otros compromisos sin confirmarlos.
+- **Sin popups automáticos.** El de servicios que se abría a los 12 s se eliminó (tapaba la
+  pantalla en mobile y Google penaliza los intersticiales).
 
 ## Portafolio y Navegación Directa (Homepage `index.astro`)
 

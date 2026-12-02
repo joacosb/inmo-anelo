@@ -1,0 +1,55 @@
+---
+/**
+ * Accesos de contacto siempre visibles.
+ *
+ * - Mobile: barra fija abajo con WhatsApp + "Cotizar" (o "Llamar" en
+ *   /contacto/, donde el formulario ya está en pantalla). Reemplaza al botón
+ *   flotante, cuyo halo animado tapaba botones y el pie de página.
+ * - Desktop: botón flotante de WhatsApp, sin animación de pulso.
+ *
+ * Layout.astro agrega un espaciador del mismo alto para que la barra no tape
+ * el final de la página.
+ */
+import { CONTACT, QUOTE_URL, waLink } from '../lib/contact';
+
+interface Props { pathname: string; }
+const { pathname } = Astro.props;
+
+const wa = waLink('Hola, quisiera consultar por alojamiento / propiedades en Añelo.');
+const onContact = pathname.startsWith('/contacto/');
+const waIcon = 'M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z';
+---
+
+<!-- Mobile -->
+<div class="md:hidden fixed inset-x-0 bottom-0 z-40 bg-brand-black/95 backdrop-blur-md border-t border-brand-gold/25 px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
+  <div class="grid grid-cols-2 gap-2.5">
+    <a href={wa} target="_blank" rel="noopener" data-track="dock" class="flex items-center justify-center gap-2 h-12 rounded-xl bg-wa text-wa-ink font-bold text-sm uppercase tracking-wide">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={waIcon} /></svg>
+      WhatsApp
+    </a>
+    {onContact ? (
+      <a href={`tel:${CONTACT.phoneE164}`} class="flex items-center justify-center gap-2 h-12 rounded-xl border border-brand-gold/60 text-brand-gold font-bold text-sm uppercase tracking-wide">
+        Llamar
+      </a>
+    ) : (
+      <a href={QUOTE_URL} class="flex items-center justify-center gap-2 h-12 rounded-xl bg-brand-gold text-brand-black font-bold text-sm uppercase tracking-wide">
+        Cotizar
+      </a>
+    )}
+  </div>
+</div>
+
+<!-- Desktop (en /contacto/ no: el formulario ya tiene su botón de WhatsApp y el flotante lo tapaba) -->
+{!onContact && (
+<a
+  href={wa}
+  target="_blank"
+  rel="noopener"
+  data-track="float"
+  class="hidden md:flex fixed bottom-6 right-6 z-40 items-center gap-2.5 pl-4 pr-5 py-3.5 bg-wa hover:bg-wa-hover text-wa-ink rounded-full shadow-xl shadow-black/40 transition-transform duration-200 hover:-translate-y-0.5"
+  aria-label="Escribinos por WhatsApp"
+>
+  <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d={waIcon} /></svg>
+  <span class="text-xs uppercase tracking-wider font-bold whitespace-nowrap">WhatsApp</span>
+</a>
+)}

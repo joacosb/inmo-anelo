@@ -8,6 +8,8 @@ import {
   operationStatusLabel, operationStatusClass, propKindLabel, featureLabel,
 } from '../lib/supabase';
 import type { Property, Operation } from '../lib/supabase';
+import { MAP_TILES } from '../lib/map';
+import { CONTACT } from '../lib/contact';
 
 interface Props {
   p:  Property;
@@ -28,7 +30,7 @@ const hasPoint = p.lat != null && p.lng != null;
 const waText = encodeURIComponent(
   `Hola, me interesa "${p.name}" (${isSale ? 'venta' : 'alquiler'}) que vi en la web. ¿Me pasás más información?`
 );
-const waUrl = `https://wa.me/5492944486303?text=${waText}`;
+const waUrl = `https://wa.me/${CONTACT.whatsapp}?text=${waText}`;
 
 // Ficha técnica: sólo las filas con dato cargado.
 const specs = [
@@ -228,7 +230,10 @@ if (showPrice) {
   .ld-sep { color: rgba(255,255,255,.3); }
   .ld-crumb-current { color: var(--gold, #c9a84c); font-weight: 600; }
 
-  .ld-grid { display: grid; grid-template-columns: 1fr 420px; gap: 2.5rem; align-items: start; }
+  .ld-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 2.5rem; align-items: start; }
+  /* min-width:0 — sin esto la tira de miniaturas (flex con overflow) estira la
+     columna a su ancho intrínseco y la ficha se sale de la pantalla en mobile. */
+  .ld-gallery, .ld-info { min-width: 0; }
 
   /* ── GALERÍA ───────────────────────────────────────────────────────── */
   .ld-stage {
@@ -236,6 +241,15 @@ if (showPrice) {
     overflow: hidden; background: #141412; border: 1px solid rgba(255,255,255,.1);
     box-shadow: 0 8px 32px rgba(0,0,0,.5);
   }
+  /* Mientras baja la primera foto se ve un brillo suave en vez de un recuadro negro. */
+  .ld-stage::before {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(201,168,76,.08) 50%, transparent 70%) #1a1a17;
+    background-size: 200% 100%; animation: ld-shimmer 1.4s linear infinite;
+  }
+  .ld-stage img { position: relative; z-index: 1; }
+  @keyframes ld-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .ld-stage::before { animation: none; } }
   .ld-stage img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .2s ease; }
   .ld-stage-empty { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.3); font-size: .9rem; }
   .ld-nav {
@@ -326,9 +340,18 @@ if (showPrice) {
   .ld-cta p { font-size: .95rem; color: rgba(255,255,255,.6); margin-bottom: 1.75rem; font-weight: 300; }
   .ld-cta .ld-btn { display: inline-flex; }
 
+  @media (max-width: 600px) {
+    .ld-title { font-size: 1.7rem; }
+    .ld-thumb { flex-basis: 76px; height: 56px; }
+    .ld-nav { width: 40px; height: 40px; font-size: 1.5rem; }
+    .ld-desc { padding: 1.5rem 1.25rem; margin-top: 2rem; }
+    #ldMap { height: 300px; }
+    .ld-cta { padding: 2.5rem 1.25rem; margin-top: 2.5rem; }
+    .ld-cta h2 { font-size: 1.8rem; }
+  }
   @media (max-width: 1024px) {
-    .ld-grid { grid-template-columns: 1fr; }
-    .ld-info { position: static; }
+    .ld-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+    .ld-info { position: static; padding: 1.5rem 1.25rem; }
     .ld-price { font-size: 1.9rem; }
     .ld-features { grid-template-columns: 1fr; }
   }
@@ -343,6 +366,7 @@ if (showPrice) {
   photos: photos.map((u) => getImageUrl(u, { width: 1200 })),
   positions,
   lat: p.lat, lng: p.lng, exact: p.location_exact, hasPoint, name: p.name,
+  tiles: MAP_TILES,
 }}>
 (function () {
   /* ── Carrusel ───────────────────────────────────────────────────── */
@@ -385,9 +409,7 @@ if (showPrice) {
   if (!el) return;
 
   var map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], exact ? 17 : 15);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap · © CARTO', maxZoom: 19,
-  }).addTo(map);
+  L.tileLayer(tiles.url, { attribution: tiles.attribution, maxZoom: tiles.maxZoom }).addTo(map);
 
   if (exact) {
     L.marker([lat, lng]).addTo(map).bindPopup(name);

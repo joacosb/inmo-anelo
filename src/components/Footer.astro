@@ -1,86 +1,119 @@
 ---
+import { CONTACT, QUOTE_URL, waLink, mailLink } from '../lib/contact';
+import { getSiteContent } from '../lib/site-content';
+
+// Mismas reglas que el navbar: un link a una subsección vacía no se muestra.
+const { destinoVacio } = Astro.locals.siteContent
+  ? await Astro.locals.siteContent()
+  : await getSiteContent();
+
+const year = new Date().getFullYear();
+
+const columnsBase = [
+  {
+    title: 'Empresas',
+    links: [
+      { href: '/corporativo/', label: 'Alojamiento corporativo' },
+      { href: '/corporativo/#secComplejos', label: 'Complejos residenciales' },
+      { href: '/corporativo/#secEdificios', label: 'Edificios en el centro' },
+      { href: QUOTE_URL, label: 'Pedir cotización' },
+    ],
+  },
+  {
+    title: 'Propiedades',
+    links: [
+      { href: '/venta/', label: 'Propiedades en venta' },
+      { href: '/alquiler/', label: 'Alquiler permanente' },
+      { href: '/invertir/', label: 'Invertir en Añelo' },
+      { href: '/nosotros/', label: 'Sobre nosotros' },
+    ],
+  },
+];
+
+const columns = columnsBase.map((c) => ({ ...c, links: c.links.filter((l) => !destinoVacio(l.href)) }));
+
+const icon = {
+  phone: 'M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z',
+  mail: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+  pin: 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
+};
+const waPath = 'M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z';
 ---
 
-<footer class="bg-brand-black border-t border-brand-gold/20 text-stone-300 pt-16 pb-12 relative overflow-hidden">
-  <!-- Subtle decorative ambient glow -->
-  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent"></div>
-  <div class="absolute top-0 right-1/4 w-96 h-96 bg-brand-gold/5 rounded-full blur-3xl pointer-events-none"></div>
+<footer class="bg-brand-black border-t border-brand-gold/20 text-stone-300 pt-14 pb-10 relative overflow-hidden">
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-brand-gold/40 to-transparent" aria-hidden="true"></div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 pb-12 border-b border-stone-800">
-      
-      <!-- Column 1: Brand Info -->
-      <div class="space-y-4 lg:col-span-2">
-        <div class="flex items-center gap-3">
-          <img src="/favicon.svg" alt="Inmobiliaria Añelo" class="w-10 h-10 object-contain" width="40" height="40" loading="lazy" />
-          <div class="flex flex-col leading-tight">
-            <span class="text-[10px] tracking-[0.2em] uppercase font-semibold text-stone-400">Inmobiliaria</span>
+    <div class="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10 pb-10 border-b border-stone-800">
+
+      <div class="col-span-2 lg:col-span-4 space-y-4">
+        <a href="/" class="inline-flex items-center gap-3">
+          <img src="/favicon.svg" alt="" class="w-10 h-10 object-contain" width="40" height="40" loading="lazy" />
+          <span class="flex flex-col leading-tight">
+            <span class="text-[11px] tracking-[0.2em] uppercase font-semibold text-stone-400">Inmobiliaria</span>
             <span class="text-xl font-bold tracking-widest text-white font-display">AÑELO</span>
-          </div>
-        </div>
-        <p class="text-sm text-stone-400 font-light leading-relaxed max-w-md">
-          +25 años de trayectoria inmobiliaria en la Patagonia. Especialistas en alquiler corporativo para empresas Oil & Gas e inversiones en Vaca Muerta, Añelo, Neuquén.
+          </span>
+        </a>
+        <p class="text-sm text-stone-400 leading-relaxed max-w-sm">
+          Alojamiento corporativo para empresas Oil &amp; Gas en Añelo, Vaca Muerta. Más de 25 años de trayectoria inmobiliaria en la Patagonia.
         </p>
+        <a href={QUOTE_URL} class="inline-flex items-center px-5 py-3 text-xs uppercase tracking-widest font-bold text-brand-black bg-brand-gold hover:bg-brand-gold-light rounded-lg transition-colors">
+          Cotizar alojamiento
+        </a>
       </div>
 
-      <!-- Column 2: Navigation Links -->
-      <div class="space-y-3">
-        <h4 class="text-xs uppercase tracking-[0.2em] font-semibold text-brand-gold">Navegación</h4>
-        <ul class="space-y-2 text-sm">
-          <li><a href="/" class="hover:text-brand-gold transition-colors">Inicio</a></li>
-          <li><a href="/corporativo/" class="hover:text-brand-gold transition-colors">Alquiler Corporativo</a></li>
-          <li><a href="/venta/" class="hover:text-brand-gold transition-colors">Propiedades en Venta</a></li>
-          <li><a href="/alquiler/" class="hover:text-brand-gold transition-colors">Alquiler Permanente</a></li>
-          <li><a href="/invertir/" class="hover:text-brand-gold transition-colors">Invertir en Añelo</a></li>
-          <li><a href="/nosotros/" class="hover:text-brand-gold transition-colors">Sobre Nosotros</a></li>
-          <li><a href="/contacto/" class="hover:text-brand-gold transition-colors">Contacto</a></li>
-        </ul>
-      </div>
+      {columns.map((col) => (
+        <div class="lg:col-span-2 space-y-3">
+          <h4 class="text-xs uppercase tracking-[0.2em] font-semibold text-brand-gold">{col.title}</h4>
+          <ul class="space-y-1 text-sm">
+            {col.links.map((l) => (
+              <li><a href={l.href} class="inline-block py-1.5 hover:text-brand-gold transition-colors">{l.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
 
-      <!-- Column 3: Direct Contact -->
-      <div class="space-y-3">
-        <h4 class="text-xs uppercase tracking-[0.2em] font-semibold text-brand-gold">Contacto Directo</h4>
-        <ul class="space-y-2.5 text-sm">
+      <div class="col-span-2 lg:col-span-4 space-y-3">
+        <h4 class="text-xs uppercase tracking-[0.2em] font-semibold text-brand-gold">Contacto</h4>
+        <ul class="space-y-1 text-sm">
           <li>
-            <a href="tel:+5492944486303" class="flex items-center gap-2 hover:text-brand-gold transition-colors">
-              <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-              +54 9 2944 486303
+            <a href={waLink()} target="_blank" rel="noopener" data-track="footer" class="flex items-center gap-2.5 py-1.5 text-wa hover:text-wa-hover font-semibold transition-colors">
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d={waPath} /></svg>
+              WhatsApp {CONTACT.phoneDisplay}
             </a>
           </li>
           <li>
-            <a href="mailto:grupopampanqn@gmail.com" class="flex items-center gap-2 hover:text-brand-gold transition-colors">
-              <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-              grupopampanqn@gmail.com
+            <a href={`tel:${CONTACT.phoneE164}`} class="flex items-center gap-2.5 py-1.5 hover:text-brand-gold transition-colors">
+              <svg class="w-4 h-4 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icon.phone}></path></svg>
+              Llamar
             </a>
           </li>
           <li>
-            <a
-              href="https://wa.me/5492944486303"
-              target="_blank"
-              rel="noopener"
-              class="flex items-center gap-2 text-wa hover:text-wa-hover transition-colors font-medium"
-            >
-              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
-              WhatsApp Empresarial
+            <a href={mailLink()} class="flex items-center gap-2.5 py-1.5 hover:text-brand-gold transition-colors break-all">
+              <svg class="w-4 h-4 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icon.mail}></path></svg>
+              {CONTACT.email}
             </a>
           </li>
-          <li>
-            <a href="https://www.instagram.com/inmobiliaria.anelo" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-brand-gold transition-colors">
-              <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a10 10 0 00-10 10c0 5.523 4.477 10 10 10s10-4.477 10-10A10 10 0 0012 2zm0 15a5 5 0 110-10 5 5 0 010 10z"></path></svg>
-              @inmobiliaria.anelo
-            </a>
+          <li class="flex items-start gap-2.5 py-1.5 text-stone-400">
+            <svg class="w-4 h-4 mt-0.5 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icon.pin}></path></svg>
+            <span>{CONTACT.address}<br /><span class="text-xs">{CONTACT.hours.join(' · ')}</span></span>
           </li>
         </ul>
       </div>
     </div>
 
-    <!-- Bottom Copyright & Social -->
-    <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
-      <p>&copy; 2026 Inmobiliaria Añelo · Todos los derechos reservados.</p>
-      <div class="flex items-center gap-4">
-        <a href="https://wa.me/5492944486303" target="_blank" class="w-8 h-8 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-300 hover:text-brand-gold hover:border-brand-gold transition-all">WA</a>
-        <a href="https://www.instagram.com/inmobiliaria.anelo" target="_blank" class="w-8 h-8 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-300 hover:text-brand-gold hover:border-brand-gold transition-all">IG</a>
-        <a href="mailto:grupopampanqn@gmail.com" class="w-8 h-8 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-300 hover:text-brand-gold hover:border-brand-gold transition-all">@</a>
+    <div class="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <p>&copy; {year} Inmobiliaria Añelo · Todos los derechos reservados.</p>
+      <div class="flex items-center gap-3">
+        <a href={waLink()} target="_blank" rel="noopener" data-track="footer" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-300 hover:text-brand-gold hover:border-brand-gold transition-colors">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d={waPath} /></svg>
+        </a>
+        <a href={CONTACT.instagramUrl} target="_blank" rel="noopener" aria-label={`Instagram ${CONTACT.instagramHandle}`} class="w-10 h-10 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-300 hover:text-brand-gold hover:border-brand-gold transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>
+        </a>
+        <a href={mailLink()} aria-label="Email" class="w-10 h-10 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-stone-300 hover:text-brand-gold hover:border-brand-gold transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={icon.mail}></path></svg>
+        </a>
       </div>
     </div>
   </div>

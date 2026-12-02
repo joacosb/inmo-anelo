@@ -1,0 +1,47 @@
+---
+/**
+ * Servicios incluidos en el alquiler corporativo. Fuente única: lo usan la
+ * home y /corporativo/ (antes había una tira en una página, un popup con otra
+ * lista y el texto de la FAQ, cada uno con ítems distintos).
+ *
+ * - `variant="grid"`: tarjetas con ícono (secciones de contenido).
+ * - `variant="strip"`: franja compacta debajo de un encabezado.
+ *   Son 9 ítems a propósito: en mobile arman una grilla de 3×3 sin huérfanos.
+ */
+interface Props { variant?: 'grid' | 'strip'; }
+const { variant = 'grid' } = Astro.props;
+
+const SERVICES = [
+  { icon: 'zap',      label: 'Electricidad' },
+  { icon: 'droplets', label: 'Agua' },
+  { icon: 'flame',    label: 'Gas' },
+  { icon: 'wifi',     label: 'Internet WiFi' },
+  { icon: 'tv',       label: 'DirecTV' },
+  { icon: 'sofa',     label: 'Amoblado' },
+  { icon: 'car',      label: 'Cochera' },
+  { icon: 'utensils', label: 'Parrilla' },
+  { icon: 'wrench',   label: 'Mantenimiento' },
+];
+---
+
+{variant === 'strip' ? (
+  <ul class="grid grid-cols-3 sm:grid-cols-9 bg-[#151513] border-y border-brand-gold/15" aria-label="Servicios incluidos">
+    {SERVICES.map((s) => (
+      <li class="flex flex-col items-center justify-center gap-1.5 py-4 px-1 text-center text-[13px] text-stone-300 border-b border-r border-brand-gold/10 sm:border-b-0 [&:nth-child(3n)]:border-r-0 sm:[&:nth-child(3n)]:border-r sm:last:border-r-0 [&:nth-last-child(-n+3)]:border-b-0">
+        <i data-lucide={s.icon} class="w-5 h-5 text-brand-gold" aria-hidden="true"></i>
+        {s.label}
+      </li>
+    ))}
+  </ul>
+) : (
+  <ul class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+    {SERVICES.map((s) => (
+      <li class="flex items-center gap-3 p-3.5 sm:p-4 bg-[#23231F] border border-white/[0.07] rounded-xl text-sm text-stone-200">
+        <span class="w-9 h-9 shrink-0 rounded-lg bg-brand-gold/12 border border-brand-gold/25 flex items-center justify-center">
+          <i data-lucide={s.icon} class="w-[18px] h-[18px] text-brand-gold" aria-hidden="true"></i>
+        </span>
+        {s.label}
+      </li>
+    ))}
+  </ul>
+)}

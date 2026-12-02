@@ -45,7 +45,7 @@ async function open(url, width) {
   await pg.goto(BASE + url, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await pg.waitForLoadState('load', { timeout: 15000 }).catch(() => {});   // sin networkidle: una API caída lo colgaría
   await pg.evaluate(() => {
-    document.querySelectorAll('.services-popup-overlay,.prop-modal-overlay,.dm-overlay').forEach((e) => e.classList.remove('open'));
+    document.querySelectorAll('.dm-overlay').forEach((e) => e.classList.remove('open'));
     document.querySelectorAll('.reveal').forEach((e) => e.classList.add('in'));
   });
   await pg.waitForTimeout(800);
@@ -176,7 +176,7 @@ for (const width of WIDTHS) {
       document.querySelectorAll('body *').forEach((el) => {
         const cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || cs.display === 'none') return;
-        if (el.closest('.ticker-bar, .dm-overlay, .services-popup-overlay, .prop-modal-overlay, #hero-bg')) return;
+        if (el.closest('.ticker-bar, .dm-overlay, #hero-bg')) return;
         // un ancestro fixed saca al elemento del flujo: no puede desbordar la página
         for (let n = el; n; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return;
         // un ancestro que recorta ya contiene el desborde

@@ -3,9 +3,7 @@ import '../styles/global.css';
 import { getImageUrl } from '../lib/supabase';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
-import WhatsAppFloat from '../components/WhatsAppFloat.astro';
-import PropertyModal from '../components/PropertyModal.astro';
-import ServicesModal from '../components/ServicesModal.astro';
+import ContactDock from '../components/ContactDock.astro';
 
 export interface Props {
   title: string;
@@ -176,23 +174,22 @@ const navItems = [
 
 <Footer />
 
-<PropertyModal />
-<ServicesModal />
-<WhatsAppFloat />
+<!-- Espaciador: en mobile la barra de contacto fija no tapa el final del footer. -->
+<div class="h-[calc(4.25rem+env(safe-area-inset-bottom))] md:hidden bg-brand-black" aria-hidden="true"></div>
+<ContactDock pathname={pathname} />
 
 <!-- GLOBAL SCRIPTS -->
 <script is:inline>
-  // ─── TICKER: pausar animación cuando no está en pantalla ──────────────────
-  (function() {
-    if (!('IntersectionObserver' in window)) return;
-    var obs = new IntersectionObserver(function(entries) {
-      entries.forEach(function(e) {
-        var track = e.target.querySelector('.ticker-track');
-        if (track) track.style.animationPlayState = e.isIntersecting ? 'running' : 'paused';
-      });
-    }, { threshold: 0 });
-    document.querySelectorAll('.ticker-bar').forEach(function(el) { obs.observe(el); });
-  })();
+  // ─── CONVERSIONES: todo click a WhatsApp cuenta ───────────────────────
+  // Antes sólo algunos botones disparaban el evento (el flotante, el footer y
+  // las fichas no). Un listener delegado cubre cualquier link a wa.me, incluso
+  // los que se agreguen después. El formulario mide su propio envío.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="wa.me/"]');
+    if (!a || a.classList.contains('qf-done-link') || typeof gtag !== 'function') return;
+    gtag('event', 'whatsapp_click', { event_category: a.dataset.track || location.pathname });
+    gtag('event', 'conversion', { send_to: 'AW-17170667639/kKlFCJvU_JccEPewzvs_', value: 1.0, currency: 'ARS' });
+  });
 
   // ─── REVEAL ON SCROLL ──────────────────────────────────────────────────
   (function() {
@@ -215,14 +212,14 @@ const navItems = [
   import {
     createIcons, AtSign, BarChart2, BedDouble, Box, Car, Check, Droplets, Flame,
     Globe2, KeyRound, Layers, Mail, MapPin, MessageCircle, ScanSearch, Smartphone,
-    Star, TrendingUp, Tv, Users, Utensils, Wifi, Zap,
+    Sofa, Star, TrendingUp, Tv, Users, Utensils, Wifi, Wrench, Zap,
   } from 'lucide';
 
   createIcons({
     icons: {
       AtSign, BarChart2, BedDouble, Box, Car, Check, Droplets, Flame, Globe2,
       KeyRound, Layers, Mail, MapPin, MessageCircle, ScanSearch, Smartphone,
-      Star, TrendingUp, Tv, Users, Utensils, Wifi, Zap,
+      Sofa, Star, TrendingUp, Tv, Users, Utensils, Wifi, Wrench, Zap,
     },
   });
 </script>

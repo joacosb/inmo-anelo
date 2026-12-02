@@ -1,0 +1,26 @@
+---
+/**
+ * Cómo trabajamos con empresas: el proceso de alquiler corporativo en 4 pasos.
+ * Usado en la home y en /corporativo/.
+ * Sólo afirma lo que la inmobiliaria ya publica: cotización en 24 hs, tour
+ * virtual 3D, contrato a nombre de la empresa y gestión integral.
+ */
+const STEPS = [
+  { n: '01', title: 'Contanos qué necesitás', text: 'Cantidad de personas, fecha de ingreso y por cuánto tiempo. Por WhatsApp o con el formulario.' },
+  { n: '02', title: 'Cotización en 24 hs', text: 'Te enviamos las opciones disponibles que se ajustan a tu equipo, con todo incluido.' },
+  { n: '03', title: 'Visita o tour 3D', text: 'Recorré las unidades en persona o con el tour virtual, sin moverte de tu oficina.' },
+  { n: '04', title: 'Tu equipo se instala', text: 'Contrato a nombre de la empresa. Nosotros nos ocupamos de servicios y mantenimiento.' },
+];
+---
+
+<ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+  {STEPS.map((s) => (
+    <li class="flex lg:flex-col gap-4 p-5 sm:p-6 bg-[#23231F] border border-white/[0.07] rounded-2xl">
+      <span class="font-display text-3xl sm:text-4xl font-semibold text-brand-gold leading-none shrink-0 w-10 lg:w-auto">{s.n}</span>
+      <div>
+        <h3 class="text-base sm:text-lg font-semibold text-white mb-1.5">{s.title}</h3>
+        <p class="text-sm text-stone-400 leading-relaxed">{s.text}</p>
+      </div>
+    </li>
+  ))}
+</ol>

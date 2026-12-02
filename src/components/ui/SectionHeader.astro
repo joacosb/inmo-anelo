@@ -16,20 +16,20 @@ const alignClasses = {
 };
 ---
 
-<div class={`flex flex-col max-w-4xl mb-16 sm:mb-20 ${alignClasses[align]} ${className}`}>
+<div class={`flex flex-col max-w-4xl mb-10 sm:mb-16 ${alignClasses[align]} ${className}`}>
   {subtitle && (
-    <span class="text-xs sm:text-sm uppercase tracking-[0.3em] font-bold text-brand-gold mb-3 flex items-center gap-3">
+    <span class="text-xs sm:text-sm uppercase tracking-[0.25em] font-bold text-brand-gold mb-3 flex items-center gap-3">
       <span class="h-px w-8 bg-brand-gold/60 inline-block"></span>
       {subtitle}
       <span class="h-px w-8 bg-brand-gold/60 inline-block"></span>
     </span>
   )}
-  <h2 class="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-white tracking-tight leading-[1.15] mb-5">
+  <h2 class="font-display text-[2.1rem] sm:text-5xl md:text-6xl font-semibold text-white tracking-tight leading-[1.12] mb-4 sm:mb-5">
     {title}
   </h2>
-  <div class="h-0.5 w-20 bg-gradient-to-r from-brand-gold via-brand-gold-light to-transparent rounded-full mb-6"></div>
+  <div class="h-0.5 w-20 bg-gradient-to-r from-brand-gold via-brand-gold-light to-transparent rounded-full mb-5 sm:mb-6"></div>
   {description && (
-    <p class="text-stone-300 text-base sm:text-lg md:text-xl leading-relaxed font-light max-w-3xl">
+    <p class="text-stone-300 text-base sm:text-lg leading-relaxed max-w-2xl">
       {description}
     </p>
   )}

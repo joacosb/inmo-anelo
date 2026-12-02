@@ -5,8 +5,11 @@ import SectionHeader from '../components/ui/SectionHeader.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import Button from '../components/ui/Button.astro';
 import Badge from '../components/ui/Badge.astro';
-import { getImageUrl, getSrcSet } from '../lib/supabase';
+import ServicesIncluded from '../components/ServicesIncluded.astro';
+import HowWeWork from '../components/HowWeWork.astro';
+import { getImageUrl } from '../lib/supabase';
 import { getSiteContent, cardDest } from '../lib/site-content';
+import { QUOTE_URL, waLink } from '../lib/contact';
 
 const HERO_BASE = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/hero';
 const heroLaForestada = `${HERO_BASE}/la-forestada.webp`;
@@ -14,32 +17,31 @@ const heroMariaI      = `${HERO_BASE}/maria-i.webp`;
 const heroPampaIII    = `${HERO_BASE}/pampa-iii.webp`;
 const heroAurelia     = `${HERO_BASE}/aurelia.webp`;
 
-
-
-function statusClass(s: string) {
-  if (s === 'available') return 'disponible';
-  if (s === 'occupied')  return 'ocupado';
-  return 'parcialmente-ocupado';
-}
-
 // Las tarjetas ya vienen filtradas: las que apuntan a una sección sin contenido
 // no se muestran (las reglas viven en lib/site-content.ts, que comparte con el
 // navbar). Memoizado por request en el middleware.
 const { homepageCards: visibleCards } = Astro.locals.siteContent
   ? await Astro.locals.siteContent()
   : await getSiteContent();
+
+// Sólo datos que la inmobiliaria ya publica en el sitio.
+const STATS = [
+  { value: '24 hs',     label: 'Para cotizar' },
+  { value: '1 mes',     label: 'Contrato mínimo' },
+  { value: 'Todo',      label: 'Servicios incluidos' },
+  { value: '+25 años',  label: 'En la Patagonia' },
+];
 ---
 <Layout
-  title="Inmobiliaria Añelo | Alquiler Corporativo Oil & Gas · Inversión en Vaca Muerta"
-  description="Alquiler corporativo para empresas Oil & Gas en Añelo, Neuquén. Complejos, edificios y departamentos equipados. Retorno 10–12% anual en USD. Cotizá en menos de 24 hs. +25 años en la Patagonia."
+  title="Alojamiento corporativo en Añelo para empresas Oil & Gas | Inmobiliaria Añelo"
+  description="Alojamiento para equipos de empresas Oil & Gas en Añelo, Vaca Muerta. Complejos, casas y edificios equipados con todos los servicios incluidos y contrato a nombre de la empresa. Cotizá en menos de 24 hs."
   pathname="/"
   preloadHero={true}
   heroImage={heroLaForestada}
 >
 
   <!-- HERO -->
-  <div class="hero">
-    <!-- Background animation (desktop only) -->
+  <section class="hero" aria-labelledby="hero-title">
     <div id="hero-bg" aria-hidden="true">
       <div class="hb-scene" id="hb-s0">
         <div class="hb-kb"><img src={getImageUrl(heroLaForestada, { width: 1920, quality: 65 })} alt="" width="1920" height="1080" loading="eager" decoding="async" fetchpriority="high" style="object-position:center 40%"></div>
@@ -87,208 +89,69 @@ const { homepageCards: visibleCards } = Astro.locals.siteContent
       </div>
     </div>
     <div class="hero-overlay"></div>
-    <div class="hero-badge-pos"><div class="hero-badge">Vaca Muerta · Añelo · Neuquén</div></div>
-    <div class="hero-content">
-      <h1>Invertí donde el<br/><em>petróleo</em> mueve<br/>la economía</h1>
-      <p>Unidades residenciales y corporativas en el corazón del yacimiento más importante de Sudamérica. Rentabilidad en dólares, alta demanda.</p>
-      <div class="hero-actions">
-        <a class="btn-primary" href="/corporativo/">Ver Propiedades</a>
-        <a class="btn-outline" href="/invertir/">Ver Retornos</a>
-        <a class="btn-outline hero-action-tertiary" href="#por-que-anelo">¿Por qué Añelo?</a>
-      </div>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat"><strong>8–12%</strong><span>Rentabilidad anual en USD</span></div>
-      <div class="hero-stat"><strong>+25 años</strong><span>Experiencia en la Patagonia</span></div>
-      <div class="hero-stat"><strong>Alta</strong><span>Demanda corporativa</span></div>
-      <div class="hero-stat"><strong>2° reserva</strong><span>Shale del mundo · Vaca Muerta</span></div>
-    </div>
-  </div>
 
-  <!-- QUICK CTA STRIP -->
-  <div class="quick-cta-strip">
-    <a class="quick-cta-btn alquilar" href="/corporativo/">
-      <i data-lucide="key-round" class="cta-icon"></i>
-      <span>
-        Alquilar
-        <span class="cta-sub">Ver propiedades disponibles</span>
-      </span>
-    </a>
-    <a class="quick-cta-btn comprar" href="/invertir/">
-      <i data-lucide="trending-up" class="cta-icon"></i>
-      <span>
-        Comprar / Invertir
-        <span class="cta-sub">Conoce los retornos y contactanos</span>
-      </span>
-    </a>
-  </div>
-
-  <!-- STATS MOBILE: solo visible en mobile, debajo del strip -->
-  <div class="hero-stats-mobile">
-    <div class="hero-stat"><strong>8–12%</strong><span>Rentabilidad anual en USD</span></div>
-    <div class="hero-stat"><strong>+25 años</strong><span>Experiencia en la Patagonia</span></div>
-    <div class="hero-stat"><strong>Alta</strong><span>Demanda corporativa</span></div>
-    <div class="hero-stat"><strong>2° reserva</strong><span>Shale del mundo · Vaca Muerta</span></div>
-  </div>
-
-  <div class="ticker-bar" role="marquee" aria-label="Información de contacto y servicios">
-    <div class="ticker-track">
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Cotizá tu alquiler en menos de 24 hs</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Soluciones para empresas y particulares</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Alquiler corporativo Oil &amp; Gas — Vaca Muerta</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Invertí en Añelo desde USD 35.000 — 10–12% anual</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Complejos, edificios y UFs totalmente equipados</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>+25 años de trayectoria en la Patagonia</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Contratanos hoy y empezá a generar rentabilidad</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Gestión integral — Vós invertís, nosotros administramos</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Cotizá tu alquiler en menos de 24 hs</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Soluciones para empresas y particulares</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Alquiler corporativo Oil &amp; Gas — Vaca Muerta</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Invertí en Añelo desde USD 35.000 — 10–12% anual</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Complejos, edificios y UFs totalmente equipados</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>+25 años de trayectoria en la Patagonia</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Contratanos hoy y empezá a generar rentabilidad</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Gestión integral — Vós invertís, nosotros administramos</span>
-    </div>
-  </div>
-
-  <!-- PAMPA III DESTACADO -->
-  <section class="py-16 bg-brand-black text-white border-y border-brand-gold/20 relative overflow-hidden" id="pampa-iii">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="flex items-center justify-between mb-8 pb-4 border-b border-stone-800">
-        <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand-gold">
-          <i data-lucide="star" class="w-4 h-4"></i> Oportunidad Destacada
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 md:pt-16 md:pb-40">
+      <div class="max-w-xl lg:max-w-[36rem] lg:ml-auto">
+        <span class="inline-block mb-5 px-3 py-1.5 rounded-md bg-brand-gold text-brand-black text-[11px] font-bold uppercase tracking-[0.18em]">
+          Alojamiento corporativo · Añelo
         </span>
-        <Badge variant="available">Disponibilidad Inmediata</Badge>
+        <h1 id="hero-title" class="font-display text-[2.4rem] leading-[1.05] sm:text-6xl font-medium text-white tracking-tight mb-5">
+          Alojamiento para tus equipos en <em class="italic text-brand-gold">Vaca Muerta</em>
+        </h1>
+        <p class="text-base sm:text-lg text-stone-200/90 leading-relaxed mb-8 max-w-lg">
+          Complejos, casas y edificios equipados en Añelo, con todos los servicios incluidos y contrato a nombre de tu empresa. Cotizamos en menos de 24 horas.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <Button variant="primary" size="lg" href={QUOTE_URL} class="whitespace-nowrap">Cotizar alojamiento</Button>
+          <Button variant="outline" size="lg" href="/corporativo/" class="whitespace-nowrap bg-black/30 backdrop-blur-sm">Ver propiedades</Button>
+        </div>
+        <a href="/invertir/" class="inline-flex items-center gap-1.5 mt-6 text-sm text-stone-300 hover:text-brand-gold transition-colors">
+          ¿Buscás invertir? Mirá la rentabilidad en USD
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
       </div>
+    </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <!-- Image Column -->
-        <div class="relative rounded-2xl overflow-hidden border border-stone-800 shadow-2xl group">
-          <img
-            src="/edificio-pampa3.webp"
-            alt="Edificio Pampa III · Centro de Añelo"
-            class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-105"
-            width="800"
-            height="600"
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="absolute bottom-4 left-4 flex items-center gap-2 px-3 py-1.5 bg-black/80 backdrop-blur-md rounded-md text-xs text-stone-200 border border-stone-700 font-medium">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-gold"></i>
-            Centro de Añelo
-          </div>
+    <!-- Datos clave: barra inferior en desktop, grilla 2×2 en mobile -->
+    <dl class="relative md:absolute z-10 md:bottom-0 md:inset-x-0 grid grid-cols-2 md:grid-cols-4 bg-brand-black/80 md:bg-brand-gold/[0.08] backdrop-blur-md border-t border-brand-gold/20">
+      {STATS.map((s) => (
+        <div class="flex flex-col-reverse gap-0.5 px-4 py-4 md:py-5 text-center border-brand-gold/15 border-r [&:nth-child(2n)]:border-r-0 md:[&:nth-child(2n)]:border-r md:last:border-r-0 [&:nth-child(-n+2)]:border-b md:[&:nth-child(-n+2)]:border-b-0">
+          <dt class="text-[11px] sm:text-xs uppercase tracking-[0.12em] text-stone-300">{s.label}</dt>
+          <dd class="font-display text-2xl md:text-3xl font-semibold text-brand-gold leading-tight">{s.value}</dd>
         </div>
+      ))}
+    </dl>
+  </section>
 
-        <!-- Content Column -->
-        <div class="space-y-6">
-          <div class="space-y-2">
-            <span class="text-xs uppercase tracking-[0.2em] font-semibold text-brand-gold">Edificio Corporativo · Downtown</span>
-            <h2 class="font-display text-4xl sm:text-5xl font-semibold text-white leading-tight">
-              Edificio <em class="italic font-normal text-brand-gold">Pampa III</em>
-            </h2>
-          </div>
-
-          <p class="text-stone-300 text-base leading-relaxed font-light">
-            En el corazón de Añelo — a pasos de todo, sin perder tiempo en traslados. Ideal para equipos Oil & Gas que necesitan comodidad, practicidad y servicios completos desde el primer día.
-          </p>
-
-          <!-- Chips Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <div class="flex items-center gap-2.5 p-3 bg-stone-900/80 border border-stone-800 rounded-lg text-xs font-medium text-stone-200">
-              <i data-lucide="users" class="w-4 h-4 text-brand-gold"></i>
-              Hasta 78 personas
-            </div>
-            <div class="flex items-center gap-2.5 p-3 bg-stone-900/80 border border-stone-800 rounded-lg text-xs font-medium text-stone-200">
-              <i data-lucide="bed-double" class="w-4 h-4 text-brand-gold"></i>
-              1 dormitorio y monoambientes
-            </div>
-            <div class="flex items-center gap-2.5 p-3 bg-stone-900/80 border border-stone-800 rounded-lg text-xs font-medium text-stone-200">
-              <i data-lucide="layers" class="w-4 h-4 text-brand-gold"></i>
-              Por piso o edificio completo
-            </div>
-            <div class="flex items-center gap-2.5 p-3 bg-stone-900/80 border border-stone-800 rounded-lg text-xs font-medium text-stone-200">
-              <i data-lucide="wifi" class="w-4 h-4 text-brand-gold"></i>
-              Todos los servicios incluidos
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="flex flex-wrap items-center gap-3 pt-4">
-            <Button variant="primary" href="/corporativo/#edificios">
-              Ver Disponibilidad
-            </Button>
-            <Button variant="whatsapp" href="https://wa.me/5492944486303?text=Hola%2C%20me%20interesa%20el%20Edificio%20Pampa%20III.%20%C2%BFPueden%20darme%20m%C3%A1s%20informaci%C3%B3n%3F" target="_blank" rel="noopener">
-              WhatsApp
-            </Button>
-            <Button variant="outline" href="https://my.matterport.com/show/?m=HdzbizKQMrt" target="_blank" rel="noopener">
-              Tour Virtual
-            </Button>
-          </div>
+  <!-- SERVICIOS INCLUIDOS -->
+  <section class="py-16 sm:py-24 bg-brand-black text-white" aria-labelledby="incluye-title">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div class="lg:col-span-5">
+        <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Llave en mano</span>
+        <h2 id="incluye-title" class="font-display text-4xl sm:text-5xl font-semibold leading-tight mt-3 mb-5">Tu equipo llega y se instala. <em class="italic text-brand-gold font-normal">Del resto nos ocupamos nosotros.</em></h2>
+        <p class="text-stone-300 leading-relaxed mb-6">Unidades amobladas y listas para habitar, con servicios, mantenimiento y administración integral incluidos, sin cargo adicional.</p>
+        <div class="flex flex-wrap gap-3">
+          <Button variant="primary" href={QUOTE_URL}>Pedir cotización</Button>
+          <Button variant="whatsapp" href={waLink('Hola, necesito alojamiento para personal de mi empresa en Añelo.')} target="_blank" rel="noopener" data-track="home-incluye">WhatsApp</Button>
         </div>
+      </div>
+      <div class="lg:col-span-7">
+        <ServicesIncluded />
       </div>
     </div>
   </section>
 
-  <!-- POR QUE ANELO -->
-  <section id="por-que-anelo" class="py-28 sm:py-36 bg-brand-black text-white relative">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <SectionHeader
-        subtitle="La Oportunidad"
-        title="Vaca Muerta: la oportunidad del siglo"
-        description="Vaca Muerta es la segunda reserva de shale gas y la cuarta de shale oil del planeta. Las inversiones proyectadas superan los USD 100.000 millones en la próxima década. Añelo es la puerta de entrada a todo ese movimiento."
-        align="center"
-      />
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div class="p-8 bg-stone-900/60 border border-stone-800 hover:border-brand-gold/40 rounded-2xl space-y-4 transition-all duration-300 hover:-translate-y-1 shadow-xl">
-          <div class="w-14 h-14 rounded-xl bg-brand-gold/15 text-brand-gold flex items-center justify-center border border-brand-gold/30">
-            <i data-lucide="globe-2" class="w-7 h-7"></i>
-          </div>
-          <h3 class="font-display text-2xl font-semibold text-white">2° reserva mundial</h3>
-          <p class="text-sm text-stone-300 leading-relaxed font-light">Vaca Muerta es la segunda reserva de shale del mundo, solo comparable con Permian Basin en Texas.</p>
-        </div>
-
-        <div class="p-8 bg-stone-900/60 border border-stone-800 hover:border-brand-gold/40 rounded-2xl space-y-4 transition-all duration-300 hover:-translate-y-1 shadow-xl">
-          <div class="w-14 h-14 rounded-xl bg-brand-gold/15 text-brand-gold flex items-center justify-center border border-brand-gold/30">
-            <i data-lucide="trending-up" class="w-7 h-7"></i>
-          </div>
-          <h3 class="font-display text-2xl font-semibold text-white">Crecimiento sostenido</h3>
-          <p class="text-sm text-stone-300 leading-relaxed font-light">YPF, Shell, TotalEnergies, Chevron y Pan American Energy operan en la cuenca. La actividad crece año a año.</p>
-        </div>
-
-        <div class="p-8 bg-stone-900/60 border border-stone-800 hover:border-brand-gold/40 rounded-2xl space-y-4 transition-all duration-300 hover:-translate-y-1 shadow-xl">
-          <div class="w-14 h-14 rounded-xl bg-brand-gold/15 text-brand-gold flex items-center justify-center border border-brand-gold/30">
-            <i data-lucide="bar-chart-2" class="w-7 h-7"></i>
-          </div>
-          <h3 class="font-display text-2xl font-semibold text-white">Rentabilidad elevada</h3>
-          <p class="text-sm text-stone-300 leading-relaxed font-light">Retornos de 8 a 12% anual respaldados por contratos corporativos. Una de las rentabilidades inmobiliarias más altas del país.</p>
-        </div>
-
-        <div class="p-8 bg-stone-900/60 border border-stone-800 hover:border-brand-gold/40 rounded-xl space-y-4 transition-all duration-300 hover:-translate-y-1 shadow-xl">
-          <div class="w-14 h-14 rounded-xl bg-brand-gold/15 text-brand-gold flex items-center justify-center border border-brand-gold/30">
-            <i data-lucide="key-round" class="w-7 h-7"></i>
-          </div>
-          <h3 class="font-display text-2xl font-semibold text-white">Gestión sin esfuerzo</h3>
-          <p class="text-sm text-stone-300 leading-relaxed font-light">Nosotros conseguimos el inquilino, firmamos el contrato y te transferimos la renta. Tu propiedad trabaja por vos.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROPIEDADES PREVIEW -->
+  <!-- PORTAFOLIO -->
   {visibleCards.length > 0 && (
-  <section id="nuestros-complejos" class="py-28 sm:py-36 bg-stone-950 text-white relative border-y border-stone-800/80">
+  <section id="nuestros-complejos" class="py-16 sm:py-24 bg-stone-950 text-white border-y border-stone-800/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <SectionHeader
-        subtitle="Portafolio"
-        title="Nuestro portafolio destacado"
-        description="Categorías de inversión para distintos perfiles de capital. Todos con servicios incluidos y gestión profesional."
+        subtitle="Propiedades"
+        title="Nuestras propiedades en Añelo"
+        description="Unidades, complejos y edificios listos para alojar a tu equipo, y oportunidades para invertir."
         align="center"
       />
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         {visibleCards.map((card: any) => (
           <PropertyCard
             name={card.name}
@@ -301,48 +164,97 @@ const { homepageCards: visibleCards } = Astro.locals.siteContent
           />
         ))}
       </div>
-
-      <div class="text-center mt-16">
-        <Button variant="primary" size="lg" href="/corporativo/">
-          Ver todas las propiedades
-        </Button>
+      <div class="text-center mt-10 sm:mt-14">
+        <Button variant="outline" size="lg" href="/corporativo/">Ver disponibilidad</Button>
       </div>
     </div>
   </section>
   )}
 
-  <!-- PASOS -->
-  <section id="como-invierto" class="py-28 sm:py-36 bg-brand-black text-white relative">
+  <!-- PAMPA III DESTACADO -->
+  <section class="py-16 sm:py-24 bg-brand-black text-white" id="pampa-iii" aria-labelledby="pampa-title">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <SectionHeader
-        subtitle="Proceso"
-        title="Invertir es simple"
-        description="Te acompañamos en cada etapa. Sin burocracia innecesaria, con total transparencia."
-        align="center"
-      />
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <div class="relative rounded-2xl overflow-hidden border border-stone-800 shadow-2xl">
+          <img
+            src="/edificio-pampa3.webp"
+            alt="Edificio Pampa III, en el centro de Añelo"
+            class="w-full h-64 sm:h-[420px] object-cover"
+            width="800"
+            height="600"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="absolute top-4 left-4"><Badge variant="available">Disponibilidad inmediata</Badge></div>
+          <div class="absolute bottom-4 left-4 flex items-center gap-2 px-3 py-1.5 bg-black/80 backdrop-blur-md rounded-md text-xs text-stone-200 border border-stone-700 font-medium">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-gold"></i>
+            Centro de Añelo
+          </div>
+        </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div class="p-8 bg-stone-900/60 border border-stone-800 rounded-2xl relative space-y-5 shadow-xl">
-          <span class="block text-5xl font-display font-bold text-brand-gold/60">01</span>
-          <h4 class="text-xl font-semibold text-white">Consulta inicial</h4>
-          <p class="text-sm text-stone-300 font-light leading-relaxed">Analizamos tu perfil de inversión y te presentamos las opciones que mejor se adaptan a tu capital disponible.</p>
-        </div>
-        <div class="p-8 bg-stone-900/60 border border-stone-800 rounded-2xl relative space-y-5 shadow-xl">
-          <span class="block text-5xl font-display font-bold text-brand-gold/60">02</span>
-          <h4 class="text-xl font-semibold text-white">Visita o tour virtual</h4>
-          <p class="text-sm text-stone-300 font-light leading-relaxed">Conocés la propiedad presencialmente o mediante recorrida virtual HD. Sin presión, a tu ritmo.</p>
-        </div>
-        <div class="p-8 bg-stone-900/60 border border-stone-800 rounded-2xl relative space-y-5 shadow-xl">
-          <span class="block text-5xl font-display font-bold text-brand-gold/60">03</span>
-          <h4 class="text-xl font-semibold text-white">Escritura y contrato</h4>
-          <p class="text-sm text-stone-300 font-light leading-relaxed">Gestionamos el proceso legal completo y te asesoramos sobre opciones de pago y financiación disponibles.</p>
-        </div>
-        <div class="p-8 bg-stone-900/60 border border-stone-800 rounded-2xl relative space-y-5 shadow-xl">
-          <span class="block text-5xl font-display font-bold text-brand-gold/60">04</span>
-          <h4 class="text-xl font-semibold text-white">Tu renta llega</h4>
-          <p class="text-sm text-stone-300 font-light leading-relaxed">Conseguimos el inquilino corporativo, firmamos el contrato y empezás a cobrar desde el primer mes.</p>
+        <div>
+          <span class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-brand-gold">
+            <i data-lucide="star" class="w-4 h-4"></i> Destacado para empresas
+          </span>
+          <h2 id="pampa-title" class="font-display text-4xl sm:text-5xl font-semibold leading-tight mt-3 mb-4">
+            Edificio <em class="italic font-normal text-brand-gold">Pampa III</em>
+          </h2>
+          <p class="text-stone-300 leading-relaxed mb-6">
+            En el corazón de Añelo, a pasos de todo y sin perder tiempo en traslados. Ideal para equipos Oil &amp; Gas que necesitan comodidad y servicios completos desde el primer día.
+          </p>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+            <li class="flex items-center gap-2.5 p-3 bg-[#23231F] border border-stone-800 rounded-lg text-sm text-stone-200"><i data-lucide="users" class="w-4 h-4 text-brand-gold shrink-0"></i>Hasta 78 personas</li>
+            <li class="flex items-center gap-2.5 p-3 bg-[#23231F] border border-stone-800 rounded-lg text-sm text-stone-200"><i data-lucide="bed-double" class="w-4 h-4 text-brand-gold shrink-0"></i>1 dormitorio y monoambientes</li>
+            <li class="flex items-center gap-2.5 p-3 bg-[#23231F] border border-stone-800 rounded-lg text-sm text-stone-200"><i data-lucide="layers" class="w-4 h-4 text-brand-gold shrink-0"></i>Por piso o edificio completo</li>
+            <li class="flex items-center gap-2.5 p-3 bg-[#23231F] border border-stone-800 rounded-lg text-sm text-stone-200"><i data-lucide="wifi" class="w-4 h-4 text-brand-gold shrink-0"></i>Todos los servicios incluidos</li>
+          </ul>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <Button variant="primary" href={`${QUOTE_URL.split('#')[0]}&propiedad=Edificio%20Pampa%20III#cotizar`}>Cotizar Pampa III</Button>
+            <Button variant="outline" href="https://my.matterport.com/show/?m=HdzbizKQMrt" target="_blank" rel="noopener">
+              <i data-lucide="scan-search" class="w-4 h-4"></i> Tour virtual 3D
+            </Button>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- CÓMO TRABAJAMOS -->
+  <section id="como-trabajamos" class="py-16 sm:py-24 bg-stone-950 text-white border-y border-stone-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        subtitle="Cómo trabajamos"
+        title="Del pedido a la llegada de tu equipo"
+        description="Un proceso simple, pensado para áreas de compras y logística."
+        align="center"
+      />
+      <HowWeWork />
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="py-16 sm:py-24 bg-brand-black text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="relative overflow-hidden rounded-3xl border border-brand-gold/30 bg-gradient-to-br from-[#2a2922] to-[#1B1B18] px-6 py-10 sm:px-12 sm:py-14 text-center">
+        <h2 class="font-display text-3xl sm:text-5xl font-semibold leading-tight mb-4">¿Cuántas personas tenés que alojar?</h2>
+        <p class="text-stone-300 max-w-xl mx-auto mb-8">Contanos la cantidad, la fecha de ingreso y la duración. Te respondemos con opciones y precio en menos de 24 horas.</p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3">
+          <Button variant="primary" size="lg" href={QUOTE_URL}>Cotizar alojamiento</Button>
+          <Button variant="whatsapp" size="lg" href={waLink('Hola, necesito alojamiento para personal de mi empresa en Añelo.')} target="_blank" rel="noopener" data-track="home-cta">Escribir por WhatsApp</Button>
+        </div>
+      </div>
+
+      <!-- Inversores: secundario, con su propia página -->
+      <a href="/invertir/" class="group mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-stone-800 bg-[#23231F] px-6 py-5 hover:border-brand-gold/40 transition-colors">
+        <span>
+          <span class="block text-xs uppercase tracking-[0.2em] font-bold text-brand-gold mb-1">Para inversores</span>
+          <span class="text-stone-200">Unidades con renta del 8 al 12% anual en USD, respaldada por contratos corporativos.</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-gold whitespace-nowrap">
+          Ver cómo invertir
+          <svg class="transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
     </div>
   </section>
 

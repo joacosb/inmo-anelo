@@ -316,3 +316,6 @@ bug de homogeneidad, no una variante.
 | Cargar librerías desde un CDN | Con unpkg caído, los iconos y los mapas no renderizaban |
 | Bundlear Leaflet como módulo ES | El módulo es diferido: los mapas `is:inline` no encuentran `L` |
 | Duplicar la paleta a mano en el admin | Dos verdades sobre los mismos colores, listas para divergir |
+| Columna de grid `1fr` con hijos que scrollean | `1fr` = `minmax(auto,1fr)`: la tira de miniaturas estiró la ficha a 557px en un celular de 375. Usar `minmax(0,1fr)` / `min-width:0` |
+| Inputs de 14px en mobile | iOS hace zoom al enfocarlos. En mobile, 16px (`text-base sm:text-sm`) |
+| Tiles de CARTO sin API key | Responden 200 con "API KEY REQUIRED" dibujado: mapas en blanco. La capa base vive en `src/lib/map.ts` |

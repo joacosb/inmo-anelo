@@ -1,0 +1,28 @@
+---
+/**
+ * Preguntas frecuentes de empresas. Sólo con información que la inmobiliaria
+ * ya publica (FAQ del JSON-LD de Layout y textos de /corporativo/).
+ */
+import { CONTACT } from '../lib/contact';
+
+const FAQ = [
+  { q: '¿Qué incluye el alquiler corporativo?', a: 'Gestión integral, servicios (electricidad, agua, gas, internet y DirecTV), mantenimiento y administración, sin cargo adicional. Las unidades se entregan amobladas.' },
+  { q: '¿Cuál es la duración mínima del contrato?', a: 'Un mes. Trabajamos con contratos flexibles que se adaptan a la duración del proyecto de tu empresa.' },
+  { q: '¿Cuánto cuesta?', a: 'Depende del tipo de unidad, la cantidad de personas y la duración. Completá el formulario o escribinos por WhatsApp y te enviamos la cotización en menos de 24 horas.' },
+  { q: '¿A nombre de quién se hace el contrato?', a: 'De la empresa. Trabajamos con contratos corporativos a nombre de la operadora o contratista.' },
+  { q: '¿Puedo ver las unidades antes de contratar?', a: 'Sí. Podés coordinar una visita en Añelo o recorrer muchas de las propiedades con nuestro tour virtual 3D.' },
+  { q: '¿Dónde están las propiedades?', a: `En Añelo, Neuquén: complejos residenciales en La Forestada y edificios en el centro. Nuestra oficina está en ${CONTACT.address}.` },
+];
+---
+
+<div class="divide-y divide-stone-800 border-y border-stone-800">
+  {FAQ.map((f) => (
+    <details class="group py-1">
+      <summary class="flex items-center justify-between gap-4 py-4 cursor-pointer list-none text-base sm:text-lg font-semibold text-white hover:text-brand-gold-light [&::-webkit-details-marker]:hidden">
+        {f.q}
+        <span class="w-7 h-7 shrink-0 rounded-full border border-brand-gold/40 flex items-center justify-center text-brand-gold transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span>
+      </summary>
+      <p class="pb-5 pr-10 text-sm sm:text-base text-stone-300 leading-relaxed">{f.a}</p>
+    </details>
+  ))}
+</div>

@@ -2,16 +2,20 @@
 export const prerender = false;
 
 import Layout from '../layouts/Layout.astro';
-import { supabase, PUBLIC_TABLE, statusClass, zoneLabel, getImageUrl, getSrcSet } from '../lib/supabase';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Button from '../components/ui/Button.astro';
+import CorporateCard from '../components/CorporateCard.astro';
+import ServicesIncluded from '../components/ServicesIncluded.astro';
+import HowWeWork from '../components/HowWeWork.astro';
+import CorporateFaq from '../components/CorporateFaq.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { supabase, PUBLIC_TABLE } from '../lib/supabase';
 import type { Property } from '../lib/supabase';
+import { CONTACT, QUOTE_URL, waLink } from '../lib/contact';
 
-// Anchos de optimización: el carrusel de la card (~display 600px) y el modal (~display 660px).
-const CARD_W  = 900;
-const MODAL_W = 1200;
-
-let complejos: any[] = [];
-let edificios: any[] = [];
-let dbError: string | null = null;
+let complejos: Property[] = [];
+let edificios: Property[] = [];
+let dbError = false;
 
 try {
   const [r1, r2] = await Promise.all([
@@ -20,74 +24,54 @@ try {
   ]);
   if (r1.error) throw r1.error;
   if (r2.error) throw r2.error;
-  complejos = r1.data ?? [];
-  edificios = r2.data ?? [];
+  complejos = (r1.data ?? []) as Property[];
+  edificios = (r2.data ?? []) as Property[];
 } catch (e: any) {
-  dbError = e?.message ?? 'Error desconocido';
-  console.error('[corporativo] Supabase error:', dbError);
+  // El detalle va al log del servidor; al visitante nunca se le muestra
+  // (antes había un banner rojo público con el error y la URL de Supabase).
+  dbError = true;
+  console.error('[corporativo] Supabase error:', e?.message ?? e);
 }
 
 // Una subsección sin propiedades visibles no debe renderizar su encabezado:
-// quedaría el título y la bajada prometiendo una grilla vacía. Ocultar una
-// propiedad desde el admin (`active = false`) la saca de estos arrays, así que
-// vaciar un grupo entero apaga su bloque solo.
+// quedaría el título prometiendo una grilla vacía. Ocultar una propiedad desde
+// el admin (`active = false`) la saca de estos arrays.
 const hayComplejos   = complejos.length > 0;
 const hayEdificios   = edificios.length > 0;
 const hayPropiedades = hayComplejos || hayEdificios;
 ---
 <Layout
-  title="Alquiler Corporativo Añelo | Complejos y Edificios Oil & Gas - Inmobiliaria Añelo"
-  description="Complejos residenciales y edificios para empresas Oil & Gas en Añelo, Neuquén. Unidades totalmente equipadas con servicios incluidos. Contratos corporativos en USD. Cotizá en 24hs."
+  title="Alojamiento corporativo en Añelo | Complejos y edificios para empresas Oil & Gas"
+  description="Complejos residenciales y edificios para alojar personal de empresas Oil & Gas en Añelo, Neuquén. Unidades amobladas, servicios incluidos, contrato a nombre de la empresa desde 1 mes. Cotizá en 24 hs."
   pathname="/corporativo/"
   ogImage="/complejo-yellowstone.webp"
 >
 
-  {dbError && (
-    <div style="background:#c0392b;color:#fff;padding:1rem 2rem;font-family:monospace;font-size:.85rem;word-break:break-all;">
-      <strong>DB ERROR:</strong> {dbError} &nbsp;|&nbsp;
-      URL: {import.meta.env.PUBLIC_SUPABASE_URL ?? '(no definida)'}
+  <!-- ENCABEZADO -->
+  <section class="bg-gradient-to-br from-brand-black to-[#282825] text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-20 sm:pb-16 text-center">
+      <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Para empresas Oil &amp; Gas</span>
+      <h1 class="font-display text-[2.4rem] sm:text-6xl font-semibold leading-[1.08] tracking-tight mt-3 mb-5">
+        Alojamiento corporativo <em class="italic font-normal text-brand-gold">en Añelo</em>
+      </h1>
+      <p class="text-base sm:text-lg text-stone-300 leading-relaxed max-w-2xl mx-auto mb-8">
+        Complejos residenciales y edificios equipados para tu personal. Servicios incluidos, contrato a nombre de la empresa desde 1 mes y cotización en menos de 24 horas.
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-3">
+        <Button variant="primary" size="lg" href="#cotizar">Cotizar alojamiento</Button>
+        <Button variant="whatsapp" size="lg" href={waLink('Hola, necesito alojamiento para personal de mi empresa en Añelo.')} target="_blank" rel="noopener" data-track="corporativo-hero">Escribir por WhatsApp</Button>
+      </div>
+      {hayPropiedades && (
+        <nav class="mt-8 flex flex-wrap justify-center gap-2 text-sm" aria-label="Secciones">
+          {hayComplejos && <a href="#secComplejos" class="px-4 py-2 rounded-full border border-stone-700 text-stone-300 hover:border-brand-gold hover:text-brand-gold transition-colors">Complejos ({complejos.length})</a>}
+          {hayEdificios && <a href="#secEdificios" class="px-4 py-2 rounded-full border border-stone-700 text-stone-300 hover:border-brand-gold hover:text-brand-gold transition-colors">Edificios ({edificios.length})</a>}
+          <a href="#como-trabajamos" class="px-4 py-2 rounded-full border border-stone-700 text-stone-300 hover:border-brand-gold hover:text-brand-gold transition-colors">Cómo trabajamos</a>
+          <a href="#preguntas" class="px-4 py-2 rounded-full border border-stone-700 text-stone-300 hover:border-brand-gold hover:text-brand-gold transition-colors">Preguntas</a>
+        </nav>
+      )}
     </div>
-  )}
-
-  <div class="corporate-hero">
-    <div class="container-site">
-      <div class="section-label reveal">Propiedades Disponibles</div>
-      <h2 class="section-title reveal">Nuestros <em>Complejos</em> y Edificios</h2>
-      <div class="gold-divider reveal" style="margin:1rem auto 1.5rem;"></div>
-      <p class="section-sub reveal">Unidades totalmente equipadas y operativas en Añelo, Neuquén. Contratos flexibles, servicios incluidos, gestión integral.</p>
-
-    </div>
-  </div>
-  <div class="amenities-strip">
-    <div class="amenity-item"><i data-lucide="zap" class="ai"></i>Electricidad</div>
-    <div class="amenity-item"><i data-lucide="droplets" class="ai"></i>Agua</div>
-    <div class="amenity-item"><i data-lucide="flame" class="ai"></i>Gas</div>
-    <div class="amenity-item"><i data-lucide="tv" class="ai"></i>DirecTV</div>
-    <div class="amenity-item"><i data-lucide="wifi" class="ai"></i>Internet</div>
-    <div class="amenity-item"><i data-lucide="car" class="ai"></i>Estacionamiento</div>
-    <div class="amenity-item"><i data-lucide="utensils" class="ai"></i>Parrilla</div>
-  </div>
-
-  <div class="ticker-bar" role="marquee" aria-label="Información de contacto y servicios">
-    <div class="ticker-track">
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Cotizá tu alquiler en menos de 24 hs</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Soluciones para empresas y particulares</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Alquiler corporativo Oil &amp; Gas — Vaca Muerta</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Invertí en Añelo desde USD 35.000 — 10–12% anual</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Complejos, edificios y UFs totalmente equipados</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>+25 años de trayectoria en la Patagonia</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Contratanos hoy y empezá a generar rentabilidad</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Gestión integral — Vós invertís, nosotros administramos</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Cotizá tu alquiler en menos de 24 hs</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Soluciones para empresas y particulares</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Alquiler corporativo Oil &amp; Gas — Vaca Muerta</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Invertí en Añelo desde USD 35.000 — 10–12% anual</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Complejos, edificios y UFs totalmente equipados</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>+25 años de trayectoria en la Patagonia</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Contratanos hoy y empezá a generar rentabilidad</span>
-      <span class="ticker-item"><span class="ticker-dot">◆</span>Gestión integral — Vós invertís, nosotros administramos</span>
-    </div>
-  </div>
+    <ServicesIncluded variant="strip" />
+  </section>
 
   {hayPropiedades && (
   <div class="filter-bar">
@@ -95,202 +79,81 @@ const hayPropiedades = hayComplejos || hayEdificios;
       <label class="filter-toggle">
         <input type="checkbox" id="filterDisponibles" />
         <span class="filter-toggle-track"><span class="filter-toggle-thumb"></span></span>
-        <span class="filter-toggle-label">Filtrar sólo disponibles</span>
+        <span class="filter-toggle-label">Mostrar sólo disponibles</span>
       </label>
     </div>
   </div>
   )}
 
   {!hayPropiedades && (
-  <section class="section-pad on-dark bg-brand-black">
-    <div class="container-site" style="text-align:center;">
-      <p class="section-sub">Por el momento no hay propiedades publicadas en esta sección. Escribinos y te contamos qué tenemos disponible.</p>
+  <section class="py-16 bg-brand-black text-white">
+    <div class="max-w-2xl mx-auto px-4 text-center space-y-5">
+      <p class="text-stone-300 text-lg">
+        {dbError
+          ? 'No pudimos cargar las propiedades en este momento. Escribinos y te contamos qué tenemos disponible.'
+          : 'Por el momento no hay propiedades publicadas en esta sección. Escribinos y te contamos qué tenemos disponible.'}
+      </p>
+      <Button variant="whatsapp" href={waLink('Hola, quiero consultar disponibilidad de alojamiento corporativo en Añelo.')} target="_blank" rel="noopener">Consultar por WhatsApp</Button>
     </div>
   </section>
   )}
 
   {hayComplejos && (
-  <section id="secComplejos" class="section-pad on-dark bg-brand-black">
-    <div class="container-site">
-      <div class="section-label reveal">Complejos de casas</div>
-      <div class="section-title reveal">Complejos <em>Residenciales</em></div>
-      <div class="gold-divider reveal"></div>
-      <p class="section-sub reveal">Complejos cerrados en La Forestada y zonas residenciales de Añelo. Ideales para personal de empresas Oil &amp; Gas.</p>
+  <section id="secComplejos" class="py-14 sm:py-20 bg-brand-black text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        subtitle="Complejos de casas"
+        title="Complejos residenciales"
+        description="Complejos cerrados en La Forestada y zonas residenciales de Añelo. Ideales para cuadrillas y equipos que conviven."
+        align="left"
+      />
       <div class="props-grid">
-        {(complejos as Property[]).map((p) => (
-          <div
-            class="prop-card prop-card--detail"
-            data-name={p.name}
-            data-type={p.type}
-            data-section="complejos"
-            data-no-modal="1"
-            data-images={JSON.stringify((p.images?.length > 0 ? p.images : (p.cover_image ? [p.cover_image] : [])).map((u: string) => getImageUrl(u, { width: MODAL_W })))}
-            data-desc={p.description ?? ''}
-            data-guests={p.max_guests ?? ''}
-            data-units={p.unit_count ?? ''}
-            data-zone={zoneLabel(p.zone, p.type)}
-            data-matterport={p.matterport_url ?? ''}
-            data-status={p.status_text ?? ''}
-            data-status-class={statusClass(p.status)}
-          >
-            <div class="prop-img-wrap"
-              data-images={JSON.stringify((p.images?.length > 1 ? p.images : [p.cover_image]).map((u: string) => getImageUrl(u, { width: CARD_W })))}
-              data-positions={JSON.stringify(
-                (p.images?.length > 1 ? p.images : [p.cover_image]).map((url: string, i: number) =>
-                  url === p.cover_image
-                    ? ((p.image_positions ?? [])[i] ?? p.cover_position ?? '50% 50%')
-                    : ((p.image_positions ?? [])[i] ?? '50% 50%')
-                )
-              )}>
-              <img class="prop-img" width="600" height="450" loading="lazy" decoding="async"
-                src={getImageUrl(p.cover_image, { width: 640 })}
-                srcset={getSrcSet(p.cover_image, [384, 640, 828])}
-                sizes="(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 30vw"
-                alt={p.name}
-                style={`object-position: ${p.cover_position ?? '50% 50%'}`} />
-              {p.images?.length > 1 && (
-                <>
-                  <button class="car-btn car-prev" aria-label="Anterior">&#8249;</button>
-                  <button class="car-btn car-next" aria-label="Siguiente">&#8250;</button>
-                  <div class="car-dots">{p.images.map((_: string, i: number) => <span class={`car-dot${i === 0 ? ' active' : ''}`}></span>)}</div>
-                </>
-              )}
-            </div>
-            <span class={`prop-status ${statusClass(p.status)}`}>● {p.status_text}</span>
-            <div class="prop-body prop-body--invest">
-              <span class="prop-tag">Complejo</span>
-              <h3>{p.name}</h3>
-              <div class="prop-meta">
-                {p.max_guests && <div class="prop-meta-item"><strong>Hasta {p.max_guests}</strong>huéspedes</div>}
-                {p.unit_count  && <div class="prop-meta-item"><strong>{p.unit_count}</strong>UFs</div>}
-                <div class="prop-meta-item"><strong>{zoneLabel(p.zone, p.type)}</strong></div>
-              </div>
-              <div class="prop-actions prop-actions--invest">
-                <a class="btn-inv btn-inv-wa"
-                  href={`https://wa.me/5492944486303?text=${encodeURIComponent('Hola, me interesa el complejo ' + p.name + '.')}`}
-                  target="_blank" rel="noopener"
-                  onclick="gtag('event','whatsapp_click',{'event_category':'corporativo'});gtag('event','conversion',{'send_to':'AW-17170667639/kKlFCJvU_JccEPewzvs_','value':1.0,'currency':'ARS'})">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                  WhatsApp
-                </a>
-                <a class="btn-inv btn-inv-mail"
-                  href={`mailto:grupopampanqn@gmail.com?subject=Alquiler%20corporativo&body=${encodeURIComponent('Hola, estuve en su sitio web y me interesa el complejo ' + p.name)}`}>
-                  <i data-lucide="mail" style="width:14px;height:14px;flex-shrink:0;"></i>
-                  Email
-                </a>
-                <a class="btn-inv btn-inv-tour"
-                  href={p.matterport_url || 'https://my.matterport.com/show/?m=z9F3K5h3gok'} target="_blank" rel="noopener noreferrer"
-                  title="Recorrido 3D">
-                  <i data-lucide="scan-search" style="width:14px;height:14px;flex-shrink:0;"></i>
-                  3D
-                </a>
-              </div>
-            </div>
-          </div>
-        ))}
+        {complejos.map((p) => <CorporateCard p={p} section="complejos" />)}
       </div>
-
     </div>
   </section>
   )}
 
-  <section id="secEdificios" class="py-16 bg-brand-black on-dark border-t border-stone-800/80">
-    <div class="container-site">
-      {hayEdificios && (
-      <>
-      <div class="section-label reveal">Edificios de Departamentos</div>
-      <div class="section-title reveal">Edificios <em>Pampa</em></div>
-      <div class="gold-divider reveal"></div>
-      <p class="section-sub reveal">Edificios de varios pisos en el centro de Añelo. Departamentos de 1 y 2 dormitorios, ideal para inversores que buscan diversificar.</p>
+  {hayEdificios && (
+  <section id="secEdificios" class="py-14 sm:py-20 bg-brand-black text-white border-t border-stone-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader
+        subtitle="Edificios de departamentos"
+        title="Edificios en el centro"
+        description="Departamentos de 1 y 2 dormitorios en el centro de Añelo. Se alquilan por unidad, por piso o el edificio completo."
+        align="left"
+      />
       <div class="props-grid">
-        {(edificios as Property[]).map((p) => (
-          <div
-            class="prop-card prop-card--detail"
-            data-name={p.name}
-            data-type={p.type}
-            data-section="edificios"
-            data-no-modal="1"
-            data-images={JSON.stringify((p.images?.length > 0 ? p.images : (p.cover_image ? [p.cover_image] : [])).map((u: string) => getImageUrl(u, { width: MODAL_W })))}
-            data-desc={p.description ?? ''}
-            data-guests={p.max_guests ?? ''}
-            data-units={p.unit_count ?? ''}
-            data-zone={zoneLabel(p.zone, p.type)}
-            data-matterport={p.matterport_url ?? ''}
-            data-status={p.status_text ?? ''}
-            data-status-class={statusClass(p.status)}
-          >
-            <div class="prop-img-wrap"
-              data-images={JSON.stringify((p.images?.length > 1 ? p.images : [p.cover_image]).map((u: string) => getImageUrl(u, { width: CARD_W })))}
-              data-positions={JSON.stringify(
-                (p.images?.length > 1 ? p.images : [p.cover_image]).map((url: string, i: number) =>
-                  url === p.cover_image
-                    ? ((p.image_positions ?? [])[i] ?? p.cover_position ?? '50% 50%')
-                    : ((p.image_positions ?? [])[i] ?? '50% 50%')
-                )
-              )}>
-              <img class="prop-img" width="600" height="450" loading="lazy" decoding="async"
-                src={getImageUrl(p.cover_image, { width: 640 })}
-                srcset={getSrcSet(p.cover_image, [384, 640, 828])}
-                sizes="(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 30vw"
-                alt={p.name}
-                style={`object-position: ${p.cover_position ?? '50% 50%'}`} />
-              {p.images?.length > 1 && (
-                <>
-                  <button class="car-btn car-prev" aria-label="Anterior">&#8249;</button>
-                  <button class="car-btn car-next" aria-label="Siguiente">&#8250;</button>
-                  <div class="car-dots">{p.images.map((_: string, i: number) => <span class={`car-dot${i === 0 ? ' active' : ''}`}></span>)}</div>
-                </>
-              )}
-            </div>
-            <span class={`prop-status ${statusClass(p.status)}`}>● {p.status_text}</span>
-            <div class="prop-body prop-body--invest">
-              <span class="prop-tag">Edificio</span>
-              <h3>{p.name}</h3>
-              <div class="prop-meta">
-                {p.max_guests && <div class="prop-meta-item"><strong>Hasta {p.max_guests}</strong>huéspedes</div>}
-                {p.unit_count  && <div class="prop-meta-item"><strong>{p.unit_count}</strong>UFs</div>}
-                <div class="prop-meta-item"><strong>{zoneLabel(p.zone, p.type)}</strong></div>
-              </div>
-              <div class="prop-actions prop-actions--invest">
-                <a class="btn-inv btn-inv-wa"
-                  href={`https://wa.me/5492944486303?text=${encodeURIComponent('Hola, me interesa el edificio ' + p.name + '.')}`}
-                  target="_blank" rel="noopener"
-                  onclick="gtag('event','whatsapp_click',{'event_category':'corporativo'});gtag('event','conversion',{'send_to':'AW-17170667639/kKlFCJvU_JccEPewzvs_','value':1.0,'currency':'ARS'})">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                  WhatsApp
-                </a>
-                <a class="btn-inv btn-inv-mail"
-                  href={`mailto:grupopampanqn@gmail.com?subject=Alquiler%20corporativo&body=${encodeURIComponent('Hola, estuve en su sitio web y me interesa el edificio ' + p.name)}`}>
-                  <i data-lucide="mail" style="width:14px;height:14px;flex-shrink:0;"></i>
-                  Email
-                </a>
-                <a class="btn-inv btn-inv-tour"
-                  href={p.matterport_url || 'https://my.matterport.com/show/?m=HdzbizKQMrt'} target="_blank" rel="noopener noreferrer"
-                  title="Recorrido 3D">
-                  <i data-lucide="scan-search" style="width:14px;height:14px;flex-shrink:0;"></i>
-                  3D
-                </a>
-              </div>
-            </div>
-          </div>
-        ))}
+        {edificios.map((p) => <CorporateCard p={p} section="edificios" />)}
       </div>
-      </>
-      )}
-      <div style="margin-top:3rem; background:var(--black); border-radius:6px; padding:2.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
-        <div>
-          <h3 style="font-size:1.3rem; font-weight:700; margin-bottom:.5rem; color:var(--white);">¿Tu empresa necesita alojamiento?</h3>
-          <p style="color:rgba(255,255,255,.6); max-width:480px;">Cotizamos en 24hs. Contratos flexibles, duración mínima de 1 mes. Administración integral sin cargo adicional.</p>
-        </div>
-        <a class="btn-primary" href="/contacto/">Solicitar Cotización</a>
-      </div>
-
     </div>
   </section>
-</Layout>
+  )}
 
-<!-- DETAIL MODAL -->
-<div id="detailModal" class="dm-overlay" onclick="if(event.target===this)closeDM()">
+  <section id="como-trabajamos" class="py-14 sm:py-20 bg-stone-950 text-white border-y border-stone-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SectionHeader subtitle="Cómo trabajamos" title="Del pedido a la llegada de tu equipo" align="center" />
+      <HowWeWork />
+    </div>
+  </section>
+
+  <!-- md:pb-28: deja lugar al botón flotante de WhatsApp debajo del formulario -->
+  <section class="py-14 sm:py-20 md:pb-28 bg-brand-black text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <div id="preguntas" class="lg:col-span-5">
+        <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Preguntas frecuentes</span>
+        <h2 class="font-display text-3xl sm:text-5xl font-semibold leading-tight mt-3 mb-6">Lo que suelen preguntarnos las empresas</h2>
+        <CorporateFaq />
+        <p class="mt-6 text-sm text-stone-400">¿Otra duda? Llamanos al <a class="text-brand-gold hover:underline" href={`tel:${CONTACT.phoneE164}`}>{CONTACT.phoneDisplay}</a>.</p>
+      </div>
+      <div id="cotizar" class="lg:col-span-7 scroll-mt-[calc(var(--nav-h)+1rem)]">
+        <QuoteForm defaultInterest="alquiler-corporativo" />
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL MODAL -->
+<div id="detailModal" data-wa={CONTACT.whatsapp} class="dm-overlay" role="dialog" aria-modal="true" aria-labelledby="dmName" onclick="if(event.target===this)closeDM()">
   <div class="dm-inner">
     <button class="dm-close" onclick="closeDM()" aria-label="Cerrar">&times;</button>
 
@@ -300,8 +163,8 @@ const hayPropiedades = hayComplejos || hayEdificios;
         <img id="dmImgA" src="" alt="" class="dm-img dm-img-active" />
         <img id="dmImgB" src="" alt="" class="dm-img" />
       </div>
-      <button class="dm-car-btn dm-prev" onclick="dmGo(-1)">&#8249;</button>
-      <button class="dm-car-btn dm-next" onclick="dmGo(1)">&#8250;</button>
+      <button class="dm-car-btn dm-prev" onclick="dmGo(-1)" aria-label="Foto anterior">&#8249;</button>
+      <button class="dm-car-btn dm-next" onclick="dmGo(1)" aria-label="Foto siguiente">&#8250;</button>
       <div id="dmDots" class="dm-dots"></div>
     </div>
 
@@ -318,11 +181,11 @@ const hayPropiedades = hayComplejos || hayEdificios;
       <!-- 3. Spec boxes FIRST -->
       <div class="dm-meta">
         <div id="dmGuests" class="dm-meta-item">
-          <span class="dm-meta-label">Huéspedes</span>
+          <span class="dm-meta-label">Capacidad</span>
           <span id="dmGuestsVal" class="dm-meta-val"></span>
         </div>
         <div id="dmUnits" class="dm-meta-item">
-          <span class="dm-meta-label">UFs</span>
+          <span class="dm-meta-label">Unidades</span>
           <span id="dmUnitsVal" class="dm-meta-val"></span>
         </div>
         <div id="dmZone" class="dm-meta-item">
@@ -352,12 +215,11 @@ const hayPropiedades = hayComplejos || hayEdificios;
 
       <!-- 6. Action buttons -->
       <div class="dm-actions">
-        <a id="dmWA" href="#" target="_blank" rel="noopener" class="dm-btn dm-btn-wa"
-          onclick="gtag('event','whatsapp_click',{'event_category':'detail_modal'});gtag('event','conversion',{'send_to':'AW-17170667639/kKlFCJvU_JccEPewzvs_','value':1.0,'currency':'ARS'})">
-          WhatsApp
+        <a id="dmQuote" href="#" class="dm-btn dm-btn-quote">
+          Cotizar
         </a>
-        <a id="dmMail" href="#" class="dm-btn dm-btn-mail">
-          Email
+        <a id="dmWA" href="#" target="_blank" rel="noopener" class="dm-btn dm-btn-wa" data-track="detail_modal">
+          WhatsApp
         </a>
         <a id="dmTour" href="#" target="_blank" rel="noopener" class="dm-btn dm-btn-tour">
           Tour 3D
@@ -366,6 +228,8 @@ const hayPropiedades = hayComplejos || hayEdificios;
     </div>
   </div>
 </div>
+
+</Layout>
 
 <style is:global>
   /* ── DETAIL MODAL ── */
@@ -376,10 +240,10 @@ const hayPropiedades = hayComplejos || hayEdificios;
     z-index: 9100;
     display: flex; align-items: center; justify-content: center;
     padding: 1.5rem;
-    opacity: 0; pointer-events: none;
-    transition: opacity .25s;
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity .25s, visibility .25s;
   }
-  .dm-overlay.open { opacity: 1; pointer-events: all; }
+  .dm-overlay.open { opacity: 1; pointer-events: all; visibility: visible; }
 
   .dm-inner {
     background: #1c1c1a;
@@ -526,8 +390,8 @@ const hayPropiedades = hayComplejos || hayEdificios;
   }
   .dm-btn-wa   { background: var(--color-wa); color: var(--color-wa-ink); }
   .dm-btn-wa:hover { filter: brightness(.9); }
-  .dm-btn-mail { background: transparent; color: #ddd; border: 1.5px solid rgba(255,255,255,.2); }
-  .dm-btn-mail:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .dm-btn-quote { background: var(--gold); color: var(--black); }
+  .dm-btn-quote:hover { background: var(--gold-lt); }
   .dm-btn-tour { background: transparent; color: #c9a84c; border: 1.5px solid rgba(201,168,76,.4); }
   .dm-btn-tour:hover { background: rgba(201,168,76,.12); }
 
@@ -545,13 +409,13 @@ const hayPropiedades = hayComplejos || hayEdificios;
   @media (max-width: 640px) {
     .dm-overlay { padding: 0; align-items: flex-end; }
     .dm-inner {
-      grid-template-columns: 1fr;
-      grid-template-rows: 50vh 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 42vh minmax(0, 1fr);
       height: 92vh;
       border-radius: 16px 16px 0 0;
       max-width: 100%;
     }
-    .dm-carousel { min-height: 50vh; }
+    .dm-carousel { min-height: 42vh; }
     .dm-info { padding: 1.25rem 1.1rem 1.5rem; overflow-y: auto; }
     .dm-info h2 { font-size: 1.2rem; }
   }
@@ -594,12 +458,9 @@ const hayPropiedades = hayComplejos || hayEdificios;
 </style>
 
 <script is:inline>
-  if (location.hash) {
-    setTimeout(function() {
-      var el = document.querySelector(location.hash);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-  }
+  // Sin define:vars: envolvería todo en una función y closeDM()/dmGo(), que
+  // se llaman desde onclick="" en el HTML, dejarían de ser globales.
+  var WA_NUMBER = document.getElementById('detailModal').dataset.wa;
 
   // ── CARRUSEL DE CARD ──────────────────────────────────────
   document.querySelectorAll('.prop-img-wrap[data-images]').forEach(function(wrap) {
@@ -706,7 +567,7 @@ const hayPropiedades = hayComplejos || hayEdificios;
 
     var gEl = document.getElementById('dmGuests');
     gEl.style.display = card.dataset.guests ? '' : 'none';
-    document.getElementById('dmGuestsVal').textContent = 'Hasta ' + card.dataset.guests;
+    document.getElementById('dmGuestsVal').textContent = 'Hasta ' + card.dataset.guests + ' personas';
 
     var uEl = document.getElementById('dmUnits');
     uEl.style.display = card.dataset.units ? '' : 'none';
@@ -717,13 +578,10 @@ const hayPropiedades = hayComplejos || hayEdificios;
     document.getElementById('dmZoneVal').textContent = card.dataset.zone;
 
     var name = card.dataset.name || '';
-    var waMsg = encodeURIComponent('Hola! Me interesa ' + name + '. Actualmente busco alquiler para...');
-    document.getElementById('dmWA').href = 'https://wa.me/5492944486303?text=' + waMsg;
-
     var section = card.dataset.section || '';
-    var mailSubject = encodeURIComponent('Alquiler corporativo' + (name ? ' — ' + name : ''));
-    var mailBody = encodeURIComponent('Hola, estuve en su sitio web y me interesa ' + (section === 'edificios' ? 'el edificio ' : 'el complejo ') + name + '. ¿Podrían enviarme más información?');
-    document.getElementById('dmMail').href = 'mailto:grupopampanqn@gmail.com?subject=' + mailSubject + '&body=' + mailBody;
+    var waMsg = encodeURIComponent('Hola, me interesa ' + (section === 'edificios' ? 'el edificio ' : 'el complejo ') + name + ' para alojar personal de mi empresa.');
+    document.getElementById('dmWA').href = 'https://wa.me/' + WA_NUMBER + '?text=' + waMsg;
+    document.getElementById('dmQuote').href = '/contacto/?interes=alquiler-corporativo&propiedad=' + encodeURIComponent(name) + '#cotizar';
 
     var tourEl = document.getElementById('dmTour');
     var fallbackTour = card.dataset.type === 'edificio' ? 'https://my.matterport.com/show/?m=HdzbizKQMrt' : 'https://my.matterport.com/show/?m=z9F3K5h3gok';
@@ -789,6 +647,7 @@ const hayPropiedades = hayComplejos || hayEdificios;
 
   document.querySelectorAll('.prop-card--detail').forEach(function(card) {
     card.addEventListener('click', function(e) {
+      if (e.target.closest('[data-open-detail]')) { openDM(card); return; }
       if (e.target.closest('a, button')) return;
       openDM(card);
     });
@@ -802,7 +661,8 @@ const hayPropiedades = hayComplejos || hayEdificios;
   });
 
   // ── FILTRO DISPONIBLES ────────────────────────────────────
-  document.getElementById('filterDisponibles').addEventListener('change', function() {
+  var filterEl = document.getElementById('filterDisponibles');
+  if (filterEl) filterEl.addEventListener('change', function() {
     var onlyAvail = this.checked;
     document.querySelectorAll('.prop-card--detail').forEach(function(card) {
       var isOccupied = card.dataset.statusClass === 'ocupado';

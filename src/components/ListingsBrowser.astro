@@ -16,6 +16,7 @@ import {
   PROP_KINDS, FEATURES, KINDS_WITH_ROOMS,
 } from '../lib/supabase';
 import type { Property, Operation } from '../lib/supabase';
+import { MAP_TILES } from '../lib/map';
 
 interface Props {
   op:    Operation;
@@ -57,6 +58,14 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
 <div class="lb" data-op={op}>
 
   <!-- ── BARRA DE FILTROS ────────────────────────────────────────────── -->
+  <!-- En mobile/tablet los filtros arrancan plegados detrás de este botón: si
+       no, ocupaban la primera pantalla entera y los resultados quedaban abajo. -->
+  <button type="button" class="lb-filters-toggle" id="lbFiltersToggle" aria-expanded="false" aria-controls="lbFilters">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>
+    <span>Filtros</span>
+    <span class="lb-filters-badge" id="lbFiltersBadge" hidden>0</span>
+    <svg class="lb-filters-chev" viewBox="0 0 10 6" width="12" height="12" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <div class="lb-filters" id="lbFilters">
 
     <div class="lb-filter-group">
@@ -288,7 +297,8 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
     color: #fff; font-family: inherit; font-size: .85rem; padding: .5rem .8rem;
     outline: none; transition: border-color .15s, box-shadow .15s;
   }
-  .lb-range input { width: 7rem; }
+  .lb-range input { width: 7rem; min-width: 0; }
+  .lb-range select { flex: 0 0 auto; }
   .lb-range input:focus, .lb-range select:focus, .lb-sort select:focus {
     border-color: var(--gold, #c9a84c); box-shadow: 0 0 0 2px rgba(201,168,76,.2);
   }
@@ -424,10 +434,39 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
     .lb.view-map .lb-results { display: none; }
     .lb.view-map .lb-map-col { display: block; }
   }
+  /* Botón que pliega los filtros (sólo mobile/tablet). */
+  .lb-filters-toggle {
+    display: none; width: 100%; align-items: center; gap: .6rem;
+    padding: .9rem 1.1rem; margin-bottom: 1rem;
+    background: #23231F; border: 1px solid rgba(201,168,76,.35); border-radius: 12px;
+    color: #fff; font-family: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+  }
+  .lb-filters-toggle svg:first-child { color: var(--gold, #c9a84c); }
+  .lb-filters-badge {
+    min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; border-radius: 999px;
+    background: var(--gold, #c9a84c); color: #1B1B18; font-size: .75rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lb-filters-badge[hidden] { display: none; }
+  .lb-filters-chev { margin-left: auto; transition: transform .2s; }
+  .lb.filters-open .lb-filters-chev { transform: rotate(180deg); }
+
+  @media (max-width: 1024px) {
+    .lb-filters-toggle { display: flex; }
+    .lb-filters { display: none; }
+    .lb.filters-open .lb-filters { display: flex; }
+  }
   @media (max-width: 600px) {
     .lb { padding: 0 1rem 3rem; }
     .lb-filters { padding: 1.25rem; gap: 1.25rem; }
-    .lb-results { grid-template-columns: 1fr; }
+    .lb-filter-group { width: 100%; }
+    /* Los rangos ocupan todo el ancho y los inputs se reparten el espacio:
+       con 7rem fijos el "Máx." se salía del panel. */
+    .lb-range input { flex: 1 1 0; width: auto; }
+    /* 16px evita el zoom automático de iOS al enfocar un campo. */
+    .lb-range input, .lb-range select, .lb-sort select { font-size: 16px; }
+    .lb-toolbar { gap: .75rem; }
+    .lb-results { grid-template-columns: 1fr; gap: 1.25rem; }
   }
 </style>
 
@@ -436,7 +475,7 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
 <script is:inline src="/vendor/leaflet/leaflet.js"></script>
 
-<script is:inline define:vars={{ mapPoints, ANELO_CENTER, roomKinds, op }}>
+<script is:inline define:vars={{ mapPoints, ANELO_CENTER, roomKinds, op, tiles: MAP_TILES }}>
 (function () {
   var root = document.querySelector('.lb');
   if (!root) return;
@@ -451,6 +490,14 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
   var boundsChk  = document.getElementById('lbBounds');
   var roomsGroup = document.getElementById('lbRoomsGroup');
   var bedsGroup  = document.getElementById('lbBedsGroup');
+  var filtersBadge  = document.getElementById('lbFiltersBadge');
+  var filtersToggle = document.getElementById('lbFiltersToggle');
+  if (filtersToggle) {
+    filtersToggle.addEventListener('click', function () {
+      var open = root.classList.toggle('filters-open');
+      filtersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
 
   var inputs = Array.prototype.slice.call(root.querySelectorAll('[data-filter]'));
   var originalOrder = cards.slice();
@@ -592,6 +639,11 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
       if (ok) { n++; visibleIds[c.dataset.id] = true; }
     });
 
+    // Cantidad de filtros activos en el botón plegable de mobile.
+    var active = s.kind.length + s.rooms.length + s.bedrooms.length + s.zone.length + s.feature.length +
+      (s.priceMin || s.priceMax ? 1 : 0) + (s.areaMin || s.areaMax ? 1 : 0);
+    if (filtersBadge) { filtersBadge.textContent = active; filtersBadge.hidden = active === 0; }
+
     countEl.textContent = n;
     labelEl.textContent = n === 1 ? 'propiedad' : 'propiedades';
     emptyEl.hidden = n > 0;
@@ -649,9 +701,7 @@ const ANELO_CENTER = { lat: -38.3494, lng: -68.7906 };
     if (!el) return;
 
     map = L.map(el, { scrollWheelZoom: false });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap · © CARTO', maxZoom: 19,
-    }).addTo(map);
+    L.tileLayer(tiles.url, { attribution: tiles.attribution, maxZoom: tiles.maxZoom }).addTo(map);
 
     markerLayer = L.layerGroup().addTo(map);
     circleLayer = L.layerGroup().addTo(map);

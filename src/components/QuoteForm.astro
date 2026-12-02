@@ -1,0 +1,226 @@
+---
+/**
+ * Formulario de cotización / consulta.
+ *
+ * El sitio no tiene backend para recibir formularios: antes el <form> no tenía
+ * handler, así que "Enviar" recargaba la página con los datos personales en la
+ * URL (y Google Analytics los registraba). Ahora el envío arma un mensaje
+ * ordenado y lo abre en WhatsApp — el canal que la inmobiliaria ya atiende —, con
+ * la alternativa de mandarlo por email.
+ *
+ * Si se elige "Alquiler corporativo" aparecen los datos que hacen falta para
+ * cotizar: cantidad de personas, fecha de ingreso y duración.
+ *
+ * Lee de la URL:
+ *   ?interes=alquiler-corporativo   preselecciona el tipo de consulta
+ *   ?propiedad=Pampa%20III          precarga el mensaje con la propiedad
+ */
+import { CONTACT, ADS_CONVERSION } from '../lib/contact';
+
+interface Props {
+  /** Título del panel. */
+  title?: string;
+  subtitle?: string;
+  /** Tipo de consulta por defecto si la URL no trae `?interes=`. */
+  defaultInterest?: string;
+  class?: string;
+}
+
+const {
+  title = 'Cotizá el alojamiento de tu equipo',
+  subtitle = 'Completá los datos y te respondemos en menos de 24 hs.',
+  defaultInterest = '',
+  class: className = '',
+} = Astro.props;
+
+const INTERESTS = [
+  { value: 'alquiler-corporativo', label: 'Alojamiento para mi empresa' },
+  { value: 'alquiler-particular',  label: 'Alquiler permanente particular' },
+  { value: 'compra',               label: 'Comprar una propiedad' },
+  { value: 'inversion',            label: 'Invertir en Añelo' },
+  { value: 'otra',                 label: 'Otra consulta' },
+];
+
+const DURATIONS = ['1 a 3 meses', '3 a 6 meses', '6 a 12 meses', 'Más de 12 meses', 'A definir'];
+
+// 16px (text-base) en mobile: con menos, iOS hace zoom al enfocar el campo.
+const field = '[color-scheme:dark] w-full px-4 py-3 bg-stone-950 border border-stone-700 rounded-xl text-base sm:text-sm text-white placeholder:text-stone-500 transition-colors focus:border-brand-gold aria-[invalid=true]:border-red-400';
+const label = 'block text-xs uppercase tracking-wider font-semibold text-stone-300 mb-2';
+---
+
+<div class={`bg-[#23231F] border border-brand-gold/25 rounded-2xl p-5 sm:p-8 shadow-2xl ${className}`}>
+  <div class="mb-6">
+    <h3 class="font-display text-2xl sm:text-3xl font-semibold text-white leading-tight">{title}</h3>
+    {subtitle && <p class="mt-2 text-sm text-stone-400">{subtitle}</p>}
+  </div>
+
+  <form class="quote-form space-y-5" data-quote-form data-default-interest={defaultInterest} data-ads={ADS_CONVERSION} data-wa={CONTACT.whatsapp} data-email={CONTACT.email} novalidate>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class={label} for="qfNombre">Nombre y apellido *</label>
+        <input class={field} id="qfNombre" name="nombre" type="text" autocomplete="name" required placeholder="Tu nombre" />
+      </div>
+      <div>
+        <label class={label} for="qfEmpresa">Empresa</label>
+        <input class={field} id="qfEmpresa" name="empresa" type="text" autocomplete="organization" placeholder="Operadora o contratista" />
+      </div>
+      <div>
+        <label class={label} for="qfTel">Teléfono / WhatsApp *</label>
+        <input class={field} id="qfTel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+54 9 ..." />
+      </div>
+      <div>
+        <label class={label} for="qfEmail">Email</label>
+        <input class={field} id="qfEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@empresa.com" />
+      </div>
+    </div>
+
+    <div>
+      <label class={label} for="qfInteres">¿Qué necesitás? *</label>
+      <select class={field} id="qfInteres" name="interes" required>
+        <option value="">Elegí una opción</option>
+        {INTERESTS.map((o) => <option value={o.value}>{o.label}</option>)}
+      </select>
+    </div>
+
+    <!-- Sólo para alquiler corporativo: lo mínimo para poder cotizar. -->
+    <fieldset class="qf-corporate hidden grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl border border-brand-gold/20 bg-brand-gold/[0.04]">
+      <legend class="px-2 text-[11px] uppercase tracking-[0.2em] font-bold text-brand-gold">Datos para cotizar</legend>
+      <div>
+        <label class={label} for="qfPersonas">Personas</label>
+        <input class={field} id="qfPersonas" name="personas" type="number" min="1" inputmode="numeric" placeholder="Ej: 12" />
+      </div>
+      <div>
+        <label class={label} for="qfIngreso">Ingreso estimado</label>
+        <input class={field} id="qfIngreso" name="ingreso" type="date" />
+      </div>
+      <div>
+        <label class={label} for="qfDuracion">Duración</label>
+        <select class={field} id="qfDuracion" name="duracion">
+          <option value="">Elegí</option>
+          {DURATIONS.map((d) => <option value={d}>{d}</option>)}
+        </select>
+      </div>
+    </fieldset>
+
+    <div>
+      <label class={label} for="qfMensaje">Mensaje</label>
+      <textarea class={`${field} resize-y min-h-[110px]`} id="qfMensaje" name="mensaje" rows="4" placeholder="Contanos qué buscás: zona, cantidad de habitaciones, si necesitan cochera..."></textarea>
+    </div>
+
+    <p class="qf-error hidden text-sm text-red-300" role="alert"></p>
+
+    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+      <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-wa hover:bg-wa-hover text-wa-ink font-bold uppercase tracking-wider text-sm transition-colors">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
+        Enviar por WhatsApp
+      </button>
+      <button type="button" class="qf-mail inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-stone-600 hover:border-brand-gold text-stone-200 hover:text-white font-semibold uppercase tracking-wider text-xs transition-colors">
+        Enviar por email
+      </button>
+    </div>
+    <p class="text-xs text-stone-500 leading-relaxed">Al enviar se abre WhatsApp (o tu correo) con la consulta lista para mandar. Respondemos en horario comercial, en menos de 24 hs.</p>
+
+    <div class="qf-done hidden rounded-xl border border-wa/40 bg-wa/10 p-4 text-sm text-stone-200" role="status">
+      <strong class="block text-white mb-1">¡Listo! Tu consulta está armada.</strong>
+      Si WhatsApp no se abrió, <a class="qf-done-link underline text-brand-gold-light" href="#" target="_blank" rel="noopener">tocá acá para enviarla</a>.
+    </div>
+  </form>
+</div>
+
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-quote-form]').forEach(function (form) {
+    if (form.dataset.ready) return;
+    form.dataset.ready = '1';
+
+    var q = new URLSearchParams(location.search);
+    var interes = form.querySelector('[name=interes]');
+    var corporate = form.querySelector('.qf-corporate');
+    var errorEl = form.querySelector('.qf-error');
+    var doneEl = form.querySelector('.qf-done');
+    var LABELS = {};
+    Array.prototype.forEach.call(interes.options, function (o) { LABELS[o.value] = o.textContent; });
+
+    var pre = q.get('interes') || form.dataset.defaultInterest;
+    if (pre && LABELS[pre]) interes.value = pre;
+    var prop = q.get('propiedad');
+    if (prop) form.querySelector('[name=mensaje]').value = 'Me interesa ' + prop + '. ';
+
+    function syncCorporate() {
+      var on = interes.value === 'alquiler-corporativo';
+      corporate.classList.toggle('hidden', !on);
+      corporate.classList.toggle('grid', on);
+    }
+    interes.addEventListener('change', syncCorporate);
+    syncCorporate();
+
+    function val(name) { var el = form.querySelector('[name=' + name + ']'); return el ? el.value.trim() : ''; }
+
+    function validate() {
+      var bad = [];
+      form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+      ['nombre', 'telefono', 'interes'].forEach(function (n) {
+        var el = form.querySelector('[name=' + n + ']');
+        if (!el.value.trim()) { el.setAttribute('aria-invalid', 'true'); bad.push(el); }
+      });
+      var email = form.querySelector('[name=email]');
+      if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        email.setAttribute('aria-invalid', 'true'); bad.push(email);
+      }
+      if (bad.length) {
+        errorEl.textContent = 'Revisá los campos marcados: nombre, teléfono y tipo de consulta son obligatorios.';
+        errorEl.classList.remove('hidden');
+        bad[0].focus();
+        return false;
+      }
+      errorEl.classList.add('hidden');
+      return true;
+    }
+
+    function buildMessage() {
+      var lines = ['Hola, les escribo desde la web de Inmobiliaria Añelo.', ''];
+      lines.push('*Consulta:* ' + (LABELS[val('interes')] || ''));
+      lines.push('*Nombre:* ' + val('nombre'));
+      if (val('empresa')) lines.push('*Empresa:* ' + val('empresa'));
+      lines.push('*Teléfono:* ' + val('telefono'));
+      if (val('email')) lines.push('*Email:* ' + val('email'));
+      if (val('interes') === 'alquiler-corporativo') {
+        if (val('personas')) lines.push('*Personas:* ' + val('personas'));
+        if (val('ingreso')) lines.push('*Ingreso estimado:* ' + val('ingreso').split('-').reverse().join('/'));
+        if (val('duracion')) lines.push('*Duración:* ' + val('duracion'));
+      }
+      if (val('mensaje')) { lines.push(''); lines.push(val('mensaje')); }
+      return lines.join('\n');
+    }
+
+    function track(channel) {
+      if (typeof gtag !== 'function') return;
+      gtag('event', 'generate_lead', { event_category: 'formulario', method: channel, interes: val('interes') });
+      gtag('event', 'conversion', { send_to: form.dataset.ads, value: 1.0, currency: 'ARS' });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!validate()) return;
+      var url = 'https://wa.me/' + form.dataset.wa + '?text=' + encodeURIComponent(buildMessage());
+      track('whatsapp');
+      form.querySelector('.qf-done-link').href = url;
+      doneEl.classList.remove('hidden');
+      // Sin 'noopener' en el tercer argumento: con él window.open devuelve
+      // null siempre y no podríamos detectar un bloqueo de popups.
+      var win = window.open(url, '_blank');
+      if (win) win.opener = null;
+      else location.href = url;
+    });
+
+    form.querySelector('.qf-mail').addEventListener('click', function () {
+      if (!validate()) return;
+      var subject = (LABELS[val('interes')] || 'Consulta') + (val('empresa') ? ' — ' + val('empresa') : '');
+      track('email');
+      location.href = 'mailto:' + form.dataset.email +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(buildMessage().replace(/\*/g, ''));
+    });
+  });
+})();
+</script>
