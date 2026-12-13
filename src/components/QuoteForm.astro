@@ -8,8 +8,8 @@
  * ordenado y lo abre en WhatsApp — el canal que la inmobiliaria ya atiende —, con
  * la alternativa de mandarlo por email.
  *
- * Si se elige "Alquiler corporativo" aparecen los datos que hacen falta para
- * cotizar: cantidad de personas, fecha de ingreso y duración.
+ * Pide lo mínimo (nombre y un WhatsApp o email; empresa y personas opcionales):
+ * el resto va en "Sumar detalles", cerrado por defecto, para no desalentar el contacto.
  *
  * Lee de la URL:
  *   ?interes=alquiler-corporativo   preselecciona el tipo de consulta
@@ -28,7 +28,7 @@ interface Props {
 
 const {
   title = 'Cotizá el alojamiento de tu equipo',
-  subtitle = 'Completá los datos y te respondemos en menos de 24 hs.',
+  subtitle = 'Nombre y un WhatsApp o email alcanzan. Te respondemos en menos de 24 hs.',
   defaultInterest = '',
   class: className = '',
 } = Astro.props;
@@ -54,71 +54,70 @@ const label = 'block text-xs uppercase tracking-wider font-semibold text-stone-3
     {subtitle && <p class="mt-2 text-sm text-stone-400">{subtitle}</p>}
   </div>
 
-  <form class="quote-form space-y-5" data-quote-form data-default-interest={defaultInterest} data-ads={ADS_CONVERSION} data-wa={CONTACT.whatsapp} data-email={CONTACT.email} novalidate>
+  <form class="quote-form space-y-4" data-quote-form data-default-interest={defaultInterest} data-ads={ADS_CONVERSION} data-wa={CONTACT.whatsapp} data-email={CONTACT.email} novalidate>
+    <!-- Lo mínimo para responder: quién es y cómo lo contactamos. Lo demás es opcional. -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label class={label} for="qfNombre">Nombre y apellido *</label>
+        <label class={label} for="qfNombre">Nombre *</label>
         <input class={field} id="qfNombre" name="nombre" type="text" autocomplete="name" required placeholder="Tu nombre" />
       </div>
       <div>
         <label class={label} for="qfEmpresa">Empresa</label>
-        <input class={field} id="qfEmpresa" name="empresa" type="text" autocomplete="organization" placeholder="Operadora o contratista" />
+        <input class={field} id="qfEmpresa" name="empresa" type="text" autocomplete="organization" placeholder="Opcional" />
       </div>
       <div>
-        <label class={label} for="qfTel">Teléfono / WhatsApp *</label>
-        <input class={field} id="qfTel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+54 9 ..." />
+        <label class={label} for="qfContacto">WhatsApp o email *</label>
+        <input class={field} id="qfContacto" name="contacto" type="text" autocomplete="email" required placeholder="+54 9 ... o nombre@empresa.com" />
       </div>
       <div>
-        <label class={label} for="qfEmail">Email</label>
-        <input class={field} id="qfEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@empresa.com" />
-      </div>
-    </div>
-
-    <div>
-      <label class={label} for="qfInteres">¿Qué necesitás? *</label>
-      <select class={field} id="qfInteres" name="interes" required>
-        <option value="">Elegí una opción</option>
-        {INTERESTS.map((o) => <option value={o.value}>{o.label}</option>)}
-      </select>
-    </div>
-
-    <!-- Sólo para alquiler corporativo: lo mínimo para poder cotizar. -->
-    <fieldset class="qf-corporate hidden grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl border border-brand-gold/20 bg-brand-gold/[0.04]">
-      <legend class="px-2 text-[11px] uppercase tracking-[0.2em] font-bold text-brand-gold">Datos para cotizar</legend>
-      <div>
-        <label class={label} for="qfPersonas">Personas</label>
+        <label class={label} for="qfPersonas">¿Cuántas personas?</label>
         <input class={field} id="qfPersonas" name="personas" type="number" min="1" inputmode="numeric" placeholder="Ej: 12" />
       </div>
-      <div>
-        <label class={label} for="qfIngreso">Ingreso estimado</label>
-        <input class={field} id="qfIngreso" name="ingreso" type="date" />
-      </div>
-      <div>
-        <label class={label} for="qfDuracion">Duración</label>
-        <select class={field} id="qfDuracion" name="duracion">
-          <option value="">Elegí</option>
-          {DURATIONS.map((d) => <option value={d}>{d}</option>)}
-        </select>
-      </div>
-    </fieldset>
-
-    <div>
-      <label class={label} for="qfMensaje">Mensaje</label>
-      <textarea class={`${field} resize-y min-h-[110px]`} id="qfMensaje" name="mensaje" rows="4" placeholder="Contanos qué buscás: zona, cantidad de habitaciones, si necesitan cochera..."></textarea>
     </div>
 
     <p class="qf-error hidden text-sm text-red-300" role="alert"></p>
 
-    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+    <div class="flex flex-col sm:flex-row gap-3">
       <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-wa hover:bg-wa-hover text-wa-ink font-bold uppercase tracking-wider text-sm transition-colors">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
-        Enviar por WhatsApp
+        Pedir cotización
       </button>
       <button type="button" class="qf-mail inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-stone-600 hover:border-brand-gold text-stone-200 hover:text-white font-semibold uppercase tracking-wider text-xs transition-colors">
-        Enviar por email
+        Por email
       </button>
     </div>
-    <p class="text-xs text-stone-500 leading-relaxed">Al enviar se abre WhatsApp (o tu correo) con la consulta lista para mandar. Respondemos en horario comercial, en menos de 24 hs.</p>
+
+    <details class="qf-more group rounded-xl border border-white/[0.07] bg-stone-950/40">
+      <summary class="cursor-pointer list-none px-4 py-3 text-xs uppercase tracking-wider font-semibold text-stone-400 hover:text-brand-gold flex items-center justify-between">
+        Sumar detalles (opcional)
+        <span class="text-brand-gold transition-transform group-open:rotate-45 text-lg leading-none" aria-hidden="true">+</span>
+      </summary>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 pb-4 pt-1">
+        <div>
+          <label class={label} for="qfInteres">Consulta</label>
+          <select class={field} id="qfInteres" name="interes">
+            {INTERESTS.map((o) => <option value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class={label} for="qfIngreso">Ingreso</label>
+          <input class={field} id="qfIngreso" name="ingreso" type="date" />
+        </div>
+        <div>
+          <label class={label} for="qfDuracion">Duración</label>
+          <select class={field} id="qfDuracion" name="duracion">
+            <option value="">Elegí</option>
+            {DURATIONS.map((d) => <option value={d}>{d}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label class={label} for="qfMensaje">Mensaje</label>
+          <textarea class={`${field} resize-y min-h-[90px]`} id="qfMensaje" name="mensaje" rows="3" placeholder="Zona, fechas, si necesitan cochera..."></textarea>
+        </div>
+      </div>
+    </details>
+
+    <p class="text-xs text-stone-500 leading-relaxed">Se abre WhatsApp (o tu correo) con la consulta lista para mandar. Respondemos en menos de 24 hs.</p>
 
     <div class="qf-done hidden rounded-xl border border-wa/40 bg-wa/10 p-4 text-sm text-stone-200" role="status">
       <strong class="block text-white mb-1">¡Listo! Tu consulta está armada.</strong>
@@ -135,42 +134,32 @@ const label = 'block text-xs uppercase tracking-wider font-semibold text-stone-3
 
     var q = new URLSearchParams(location.search);
     var interes = form.querySelector('[name=interes]');
-    var corporate = form.querySelector('.qf-corporate');
     var errorEl = form.querySelector('.qf-error');
     var doneEl = form.querySelector('.qf-done');
     var LABELS = {};
     Array.prototype.forEach.call(interes.options, function (o) { LABELS[o.value] = o.textContent; });
 
-    var pre = q.get('interes') || form.dataset.defaultInterest;
+    var pre = q.get('interes') || form.dataset.defaultInterest || 'alquiler-corporativo';
     if (pre && LABELS[pre]) interes.value = pre;
     var prop = q.get('propiedad');
     if (prop) form.querySelector('[name=mensaje]').value = 'Me interesa ' + prop + '. ';
     var personas = parseInt(q.get('personas') || '', 10);
     if (personas > 0) form.querySelector('[name=personas]').value = String(personas);
 
-    function syncCorporate() {
-      var on = interes.value === 'alquiler-corporativo';
-      corporate.classList.toggle('hidden', !on);
-      corporate.classList.toggle('grid', on);
-    }
-    interes.addEventListener('change', syncCorporate);
-    syncCorporate();
-
     function val(name) { var el = form.querySelector('[name=' + name + ']'); return el ? el.value.trim() : ''; }
+    function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 
     function validate() {
       var bad = [];
       form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
-      ['nombre', 'telefono', 'interes'].forEach(function (n) {
-        var el = form.querySelector('[name=' + n + ']');
-        if (!el.value.trim()) { el.setAttribute('aria-invalid', 'true'); bad.push(el); }
-      });
-      var email = form.querySelector('[name=email]');
-      if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-        email.setAttribute('aria-invalid', 'true'); bad.push(email);
-      }
+      var nombre = form.querySelector('[name=nombre]');
+      var contacto = form.querySelector('[name=contacto]');
+      if (!nombre.value.trim()) { nombre.setAttribute('aria-invalid', 'true'); bad.push(nombre); }
+      var c = contacto.value.trim();
+      var ok = c.indexOf('@') >= 0 ? isEmail(c) : c.replace(/\D/g, '').length >= 6;
+      if (!ok) { contacto.setAttribute('aria-invalid', 'true'); bad.push(contacto); }
       if (bad.length) {
-        errorEl.textContent = 'Revisá los campos marcados: nombre, teléfono y tipo de consulta son obligatorios.';
+        errorEl.textContent = 'Dejanos tu nombre y un WhatsApp o email para responderte.';
         errorEl.classList.remove('hidden');
         bad[0].focus();
         return false;
@@ -184,13 +173,10 @@ const label = 'block text-xs uppercase tracking-wider font-semibold text-stone-3
       lines.push('*Consulta:* ' + (LABELS[val('interes')] || ''));
       lines.push('*Nombre:* ' + val('nombre'));
       if (val('empresa')) lines.push('*Empresa:* ' + val('empresa'));
-      lines.push('*Teléfono:* ' + val('telefono'));
-      if (val('email')) lines.push('*Email:* ' + val('email'));
-      if (val('interes') === 'alquiler-corporativo') {
-        if (val('personas')) lines.push('*Personas:* ' + val('personas'));
-        if (val('ingreso')) lines.push('*Ingreso estimado:* ' + val('ingreso').split('-').reverse().join('/'));
-        if (val('duracion')) lines.push('*Duración:* ' + val('duracion'));
-      }
+      lines.push((isEmail(val('contacto')) ? '*Email:* ' : '*WhatsApp:* ') + val('contacto'));
+      if (val('personas')) lines.push('*Personas:* ' + val('personas'));
+      if (val('ingreso')) lines.push('*Ingreso estimado:* ' + val('ingreso').split('-').reverse().join('/'));
+      if (val('duracion')) lines.push('*Duración:* ' + val('duracion'));
       if (val('mensaje')) { lines.push(''); lines.push(val('mensaje')); }
       return lines.join('\n');
     }

@@ -1,0 +1,65 @@
+---
+/**
+ * /catalogo/ — página corta para el mail de prospección.
+ *
+ * Es lo que abre una empresa desde el mail: qué opciones hay, para cuántas
+ * personas, fotos, recorridos 3D y un pedido de cotización de dos campos.
+ * Reusa los mismos bloques que la home, así que la oferta sale de una sola
+ * fuente (src/lib/offer.ts) y no hay que mantener un catálogo aparte.
+ */
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import StayOptions from '../components/StayOptions.astro';
+import TeamPlanner from '../components/TeamPlanner.astro';
+import ComplexGallery from '../components/ComplexGallery.astro';
+import VirtualTours from '../components/VirtualTours.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { BUILDINGS, COMPLEX_CAPACITY } from '../lib/offer';
+import { waLink } from '../lib/contact';
+
+const maxBuilding = Math.max(...BUILDINGS.map((b) => b.capacity));
+const facts = [
+  { n: `Hasta ${maxBuilding}`, t: 'personas en un mismo edificio' },
+  { n: `${COMPLEX_CAPACITY}`, t: 'personas por complejo de 6 casas' },
+  { n: '1 mes', t: 'contrato mínimo, a nombre de la empresa' },
+  { n: '24 hs', t: 'para recibir tu cotización' },
+];
+---
+<Layout
+  title="Catálogo para empresas | Alojamiento para equipos en Añelo - Inmobiliaria Añelo"
+  description="Casas, complejos y edificios en Añelo para alojar a tu equipo: opciones, capacidades, fotos y recorridos 3D. Cotización en 24 hs."
+  pathname="/catalogo/"
+>
+  <section class="relative bg-brand-black text-white overflow-hidden">
+    <img src="/complejo-yellowstone.webp" alt="Complejo de casas en Añelo" class="absolute inset-0 w-full h-full object-cover opacity-45" fetchpriority="high" />
+    <div class="absolute inset-0 bg-gradient-to-b from-brand-black/40 via-brand-black/70 to-brand-black" aria-hidden="true"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28 pb-14 sm:pb-20">
+      <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Catálogo para empresas · Vaca Muerta</span>
+      <h1 class="font-display text-[2.6rem] sm:text-6xl lg:text-7xl font-semibold leading-[1.05] tracking-tight mt-4 mb-5 max-w-3xl">Alojamiento para tu equipo en <em class="italic text-brand-gold font-normal">Añelo</em></h1>
+      <p class="text-base sm:text-lg text-stone-300 leading-relaxed max-w-2xl">Casas, complejos completos y edificios en el centro, amoblados y listos para entrar. Un contrato a nombre de la empresa y una factura por mes.</p>
+      <div class="flex flex-col sm:flex-row gap-3 mt-8">
+        <a href="#cotizar" class="inline-flex items-center justify-center px-7 py-3.5 rounded-lg bg-brand-gold text-brand-black hover:bg-brand-gold-light font-semibold uppercase tracking-wider text-sm transition-colors">Pedir cotización</a>
+        <a href={waLink('Hola, vi el catálogo para empresas y quiero cotizar alojamiento en Añelo.')} target="_blank" rel="noopener" data-track="catalogo" class="inline-flex items-center justify-center px-7 py-3.5 rounded-lg bg-wa text-wa-ink hover:bg-wa-hover font-bold uppercase tracking-wider text-sm transition-colors">Escribir por WhatsApp</a>
+      </div>
+      <dl class="grid grid-cols-2 lg:grid-cols-4 gap-px mt-12 rounded-2xl overflow-hidden border border-white/[0.08] bg-white/[0.08]">
+        {facts.map((f) => (
+          <div class="bg-[#23231F]/90 p-5">
+            <dt class="font-display text-3xl sm:text-4xl font-semibold text-brand-gold">{f.n}</dt>
+            <dd class="text-sm text-stone-300 mt-1">{f.t}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <StayOptions id="opciones" />
+  <TeamPlanner />
+  <ComplexGallery />
+  <VirtualTours />
+
+  <section class="py-16 sm:py-24 bg-[#1F1F1B] text-white">
+    <div id="cotizar" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-[calc(var(--nav-h)+1rem)]">
+      <QuoteForm title="Pedí tu cotización" defaultInterest="alquiler-corporativo" />
+    </div>
+  </section>
+</Layout>
