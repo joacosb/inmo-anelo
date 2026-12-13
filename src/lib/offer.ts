@@ -70,7 +70,7 @@ export const STAY_OPTIONS: StayOption[] = [
     image: COVERS.laForestada.src,
     imagePos: COVERS.laForestada.pos,
     imageAlt: 'Casas de un complejo en Loteo La Forestada, Añelo',
-    summary: 'La opción más pedida. Casas completas, amobladas y equipadas, con todos los servicios incluidos.',
+    summary: 'La opción más pedida. Casas de material de 75 m², amobladas y equipadas, con todos los servicios incluidos.',
     features: [
       { icon: 'bed-double', label: '2 dormitorios con 2 camas single cada uno' },
       { icon: 'droplets',   label: '2 baños, living comedor y cocina equipada' },
@@ -117,6 +117,7 @@ export const STAY_OPTIONS: StayOption[] = [
       { icon: 'layers',     label: 'Por piso o el edificio completo' },
       { icon: 'utensils',   label: 'Patio y parrilla de uso común' },
       { icon: 'box',        label: 'Espacio de guardado para equipos' },
+      { icon: 'zap',        label: 'Servicios incluidos en el alquiler' },
       { icon: 'map-pin',    label: 'A pasos de todo, sin traslados' },
     ],
     tour: TOURS.pampa3,
@@ -129,7 +130,7 @@ export const STAY_EXTRAS = [
   { icon: 'sparkles',      title: 'Limpieza y blancos', text: 'Opcional: limpieza una o dos veces por semana, con recambio semanal de ropa de cama y toallas.' },
   { icon: 'key-round',     title: 'Para 1 o 2 personas', text: 'También hay monoambientes y unidades de 1 dormitorio en La Forestada.' },
   { icon: 'calendar-days', title: 'Contrato flexible', text: 'Desde 1 mes. A nombre de la empresa, con ajuste trimestral por IPC.' },
-  { icon: 'receipt',       title: 'Factura mensual', text: 'Pago por transferencia contra factura, del 1 al 10 de cada mes.' },
+  { icon: 'receipt',       title: 'Factura mensual', text: 'Una sola factura por mes con el alquiler y todos los servicios: un precio que incluye todo. Pago por transferencia del 1 al 10.' },
 ];
 
 export interface PlanLine { qty: number; label: string; people: number }
