@@ -12,6 +12,30 @@ export const COMPLEX_HOUSES = 6;      // casas por complejo
 export const COMPLEX_CAPACITY = HOUSE_CAPACITY * COMPLEX_HOUSES; // 24
 
 /** Edificios del centro, de menor a mayor capacidad. */
+/**
+ * Portadas editadas (luz, color y retoques) que ya usa el sitio: son las
+ * cover_image de cada propiedad en Supabase y las del carrusel de la home.
+ * Usar siempre éstas y no las fotos viejas de /public, que no están retocadas.
+ * `pos` es el encuadre (cover_position) que se eligió en el panel.
+ */
+const ST = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/';
+export const COVERS = {
+  laForestada: { src: ST + 'hero/la-forestada.webp', pos: '50% 50%' },
+  aurelia:     { src: ST + 'hero/aurelia.webp', pos: '50% 55%' },
+  mariaHero:   { src: ST + 'hero/maria-i.webp', pos: '50% 50%' },
+  mamba1:      { src: ST + '7631a966-b327-4783-93f4-26a932608395/1779380439416-nz1rk7swkzf.JPEG', pos: '76% 37%' },
+  mamba2:      { src: ST + '587a5b7a-e3b3-4fb4-9fd8-65e05a1b71cc/1779381100362-qgc9xsqsza.JPEG', pos: '50% 50%' },
+  maria1:      { src: ST + '1ebbf264-8e59-4127-95a0-d49b2df5c546/1779382648915-0clll236b14.png', pos: '50% 50%' },
+  maria2:      { src: ST + 'b7915b7d-9b61-414f-935e-840493dce14b/1779381758912-be6ktdm5zhk.png', pos: '50% 50%' },
+  victoria8d:  { src: ST + '7b3e5e58-d244-4e2f-a83f-c3ceaec1ca19/1779381867943-0j1aae0kq3w.png', pos: '50% 50%' },
+  auquinco:    { src: ST + 'ef0d92ad-314e-4c52-80e6-fccce1e284a3/1779492324181-cekshfzut4.png', pos: '93% 51%' },
+  abedules:    { src: ST + '735b1c8b-19a9-4afc-800d-2fa7eb267481/1779501283700-bl5svjjovs.png', pos: '65% 88%' },
+  euskadi:     { src: ST + '279f7700-5fc1-4a3a-bbba-36a23f7d6038/1779379743305-lvdstfd7j2.JPEG', pos: '50% 50%' },
+  meliquina:   { src: ST + '18883513-a832-414a-82b2-f2bfc71da939/1779378822683-tfqup98e10c.png', pos: '4% 68%' },
+  pampa2:      { src: ST + 'eaa2c03e-2595-43a5-a23a-97c384e1f49f/1779490601621-vrni8po19rf.png', pos: '44% 31%' },
+  pampa3:      { src: ST + '50d446e3-ff5d-48e4-82e1-fbb4766670c0/1779383217610-yg3jvoed2bo.png', pos: '50% 50%' },
+} as const;
+
 export const BUILDINGS = [
   { name: 'Edificio Pampa I', capacity: 20 },
   { name: 'Edificio Pampa II', capacity: 65 },
@@ -29,6 +53,7 @@ export interface StayOption {
   title: string;
   capacity: string;
   image: string;
+  imagePos?: string;
   imageAlt: string;
   summary: string;
   features: { icon: string; label: string }[];
@@ -42,7 +67,8 @@ export const STAY_OPTIONS: StayOption[] = [
     eyebrow: 'Loteo La Forestada · RP 17',
     title: 'Casa de 2 dormitorios',
     capacity: '4 personas por casa',
-    image: '/complejo-victoria1.webp',
+    image: COVERS.laForestada.src,
+    imagePos: COVERS.laForestada.pos,
     imageAlt: 'Casas de un complejo en Loteo La Forestada, Añelo',
     summary: 'La opción más pedida. Casas completas, amobladas y equipadas, con todos los servicios incluidos.',
     features: [
@@ -61,7 +87,8 @@ export const STAY_OPTIONS: StayOption[] = [
     eyebrow: 'Loteo La Forestada · RP 17',
     title: 'Complejo completo',
     capacity: '6 casas · hasta 24 personas',
-    image: '/complejo-maria1.webp',
+    image: COVERS.maria1.src,
+    imagePos: COVERS.maria1.pos,
     imageAlt: 'Vista aérea de un complejo de casas en Añelo',
     summary: 'Para cuadrillas grandes: el complejo entero para tu empresa, o las casas que necesites.',
     features: [
@@ -80,7 +107,8 @@ export const STAY_OPTIONS: StayOption[] = [
     eyebrow: 'Centro de Añelo',
     title: 'Edificios Pampa',
     capacity: 'De 20 a 78 personas',
-    image: '/edificio-pampa3.webp',
+    image: COVERS.pampa3.src,
+    imagePos: COVERS.pampa3.pos,
     imageAlt: 'Edificio Pampa III, en el centro de Añelo',
     summary: 'Departamentos de 1 dormitorio y monoambientes, todos con camas single. Por piso o edificio completo.',
     features: [

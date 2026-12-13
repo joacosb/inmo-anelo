@@ -7,11 +7,12 @@
  * Videos de recorrido (los del teléfono): la idea es subirlos a YouTube como
  * "no listados" y sumarlos acá con la misma fachada (miniatura + play).
  */
-import { TOURS } from '../lib/offer';
+import { TOURS, COVERS } from '../lib/offer';
+import { getImageUrl } from '../lib/supabase';
 
 const ITEMS = [
-  { title: 'Casa en La Forestada', sub: 'Complejo de referencia · 2 dormitorios', poster: '/complejo-mamba1.webp', url: TOURS.forestada },
-  { title: 'Edificio Pampa III', sub: 'Centro de Añelo · hasta 78 personas', poster: '/edificio-pampa3.webp', url: TOURS.pampa3 },
+  { title: 'Casa en La Forestada', sub: 'Complejo de referencia · 2 dormitorios', poster: COVERS.mamba1.src, pos: COVERS.mamba1.pos, url: TOURS.forestada },
+  { title: 'Edificio Pampa III', sub: 'Centro de Añelo · hasta 78 personas', poster: COVERS.pampa3.src, pos: COVERS.pampa3.pos, url: TOURS.pampa3 },
 ];
 ---
 <section id="recorridos" class="py-16 sm:py-24 bg-stone-950 text-white border-y border-stone-800/80">
@@ -24,7 +25,7 @@ const ITEMS = [
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-7">
       {ITEMS.map((t, i) => (
         <div class={`reveal reveal-delay-${i + 1} relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/[0.08] bg-[#23231F] shadow-2xl shadow-black/40`} data-tour={t.url}>
-          <img src={t.poster} alt="" width="900" height="560" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" />
+          <img src={getImageUrl(t.poster, { width: 1080 })} style={`object-position:${t.pos}`} alt="" width="900" height="560" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10"></div>
           <div class="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
