@@ -1,0 +1,101 @@
+---
+/**
+ * Galería de complejos: mosaico con carga diferida y visor a pantalla completa.
+ *
+ * Fotos: hoy son las de /public (900 px). Cuando lleguen las nuevas se suben a
+ * Supabase Storage (bucket property-images) y se agregan acá con su URL:
+ * getImageUrl() las sirve por /_vercel/image en WebP/AVIF al ancho justo,
+ * así que una foto de 5 MB del teléfono baja a ~80-150 KB en el mosaico.
+ */
+import { getImageUrl, getSrcSet } from '../lib/supabase';
+
+interface Shot { src: string; name: string; span?: 'wide' | 'tall' | 'big' }
+
+const SHOTS: Shot[] = [
+  { src: '/complejo-yellowstone.webp', name: 'Yellowstone', span: 'big' },
+  { src: '/complejo-donostia2.webp',   name: 'Donostia', span: 'tall' },
+  { src: '/complejo-mamba2.webp',      name: 'Mamba' },
+  { src: '/complejo-auquinco.webp',    name: 'Auquinco' },
+  { src: '/complejo-victoriabd.webp',  name: 'Victoria', span: 'wide' },
+  { src: '/complejo-abedules.webp',    name: 'Abedules' },
+  { src: '/complejo-aurelia.webp',     name: 'Aurelia' },
+  { src: '/edificio-pampa2.webp',      name: 'Edificio Pampa II', span: 'tall' },
+  { src: '/complejo-euskadi.webp',     name: 'Euskadi' },
+  { src: '/complejo-maria2.webp',      name: 'María I', span: 'wide' },
+];
+
+const spanClass = {
+  big: 'sm:col-span-2 sm:row-span-2',
+  wide: 'sm:col-span-2',
+  tall: 'row-span-2',
+} as const;
+---
+<section id="galeria" class="py-16 sm:py-24 bg-brand-black text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12 reveal">
+      <div>
+        <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Galería</span>
+        <h2 class="font-display text-4xl sm:text-5xl font-semibold leading-tight mt-3">Así son nuestros <em class="italic text-brand-gold font-normal">complejos</em></h2>
+      </div>
+      <p class="text-stone-400 max-w-md text-sm sm:text-base">Más de 10 complejos y edificios en Añelo, mantenidos y listos para entrar. Tocá una foto para verla grande.</p>
+    </div>
+
+    <ul class="grid grid-cols-2 sm:grid-cols-4 auto-rows-[9rem] sm:auto-rows-[12rem] lg:auto-rows-[14rem] gap-2.5 sm:gap-3" data-gallery>
+      {SHOTS.map((s, i) => (
+        <li class={`reveal relative overflow-hidden rounded-xl sm:rounded-2xl group ${s.span ? spanClass[s.span] : ''}`}>
+          <button type="button" class="absolute inset-0 w-full h-full cursor-zoom-in" data-gallery-open={i} aria-label={`Ver foto de ${s.name}`}>
+            <img
+              src={getImageUrl(s.src, { width: s.span === 'big' ? 1080 : 640 })}
+              srcset={getSrcSet(s.src, [640, 1080])}
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              alt={`Complejo ${s.name}, Añelo`}
+              loading="lazy" decoding="async"
+              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <span class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></span>
+            <span class="absolute left-3 bottom-2.5 sm:left-4 sm:bottom-3 font-display text-lg sm:text-2xl font-semibold text-white">{s.name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog id="galleryViewer" class="m-auto w-[min(96vw,1400px)] max-h-[92vh] bg-transparent p-0 backdrop:bg-black/90 text-white" aria-label="Foto ampliada">
+    <figure class="relative">
+      <img id="gvImg" src="" alt="" class="w-full max-h-[82vh] object-contain rounded-xl" decoding="async" />
+      <figcaption id="gvCap" class="mt-3 text-center font-display text-2xl text-white"></figcaption>
+      <button type="button" data-gv="prev" class="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 border border-white/15 text-2xl hover:bg-black/80" aria-label="Foto anterior">‹</button>
+      <button type="button" data-gv="next" class="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 border border-white/15 text-2xl hover:bg-black/80" aria-label="Foto siguiente">›</button>
+      <button type="button" data-gv="close" class="absolute right-2 top-2 w-10 h-10 rounded-full bg-black/60 border border-white/15 text-xl hover:bg-black/80" aria-label="Cerrar">✕</button>
+    </figure>
+  </dialog>
+  <script is:inline define:vars={{ shots: SHOTS.map((s) => ({ src: s.src, name: s.name })) }}>
+    (function () {
+      var dlg = document.getElementById('galleryViewer');
+      if (!dlg || !dlg.showModal) return;
+      var img = document.getElementById('gvImg');
+      var cap = document.getElementById('gvCap');
+      var idx = 0;
+      function show(i) {
+        idx = (i + shots.length) % shots.length;
+        img.src = shots[idx].src;
+        img.alt = 'Complejo ' + shots[idx].name;
+        cap.textContent = shots[idx].name;
+      }
+      document.querySelectorAll('[data-gallery-open]').forEach(function (b) {
+        b.addEventListener('click', function () { show(Number(b.getAttribute('data-gallery-open'))); dlg.showModal(); });
+      });
+      dlg.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-gv]') : null;
+        if (t) {
+          var a = t.getAttribute('data-gv');
+          if (a === 'close') dlg.close(); else show(idx + (a === 'next' ? 1 : -1));
+        } else if (e.target === dlg) dlg.close();
+      });
+      dlg.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') show(idx + 1);
+        if (e.key === 'ArrowLeft') show(idx - 1);
+      });
+    })();
+  </script>
+</section>

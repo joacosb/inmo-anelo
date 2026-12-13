@@ -7,6 +7,10 @@ import Button from '../components/ui/Button.astro';
 import Badge from '../components/ui/Badge.astro';
 import ServicesIncluded from '../components/ServicesIncluded.astro';
 import HowWeWork from '../components/HowWeWork.astro';
+import StayOptions from '../components/StayOptions.astro';
+import TeamPlanner from '../components/TeamPlanner.astro';
+import ComplexGallery from '../components/ComplexGallery.astro';
+import VirtualTours from '../components/VirtualTours.astro';
 import { getImageUrl, getSrcSet } from '../lib/supabase';
 import { getSiteContent, cardDest } from '../lib/site-content';
 import { QUOTE_URL, waLink } from '../lib/contact';
@@ -114,7 +118,7 @@ const STATS = [
         </p>
         <div class="flex flex-col sm:flex-row gap-3">
           <Button variant="primary" size="lg" href={QUOTE_URL} class="whitespace-nowrap">Cotizar alojamiento</Button>
-          <Button variant="outline" size="lg" href="/corporativo/" class="whitespace-nowrap bg-black/30 backdrop-blur-sm">Ver propiedades</Button>
+          <Button variant="outline" size="lg" href="#opciones" class="whitespace-nowrap bg-black/30 backdrop-blur-sm">Ver opciones</Button>
         </div>
         <a href="/invertir/" class="inline-flex items-center gap-1.5 mt-6 text-sm text-stone-300 hover:text-brand-gold transition-colors">
           ¿Buscás invertir? Mirá la rentabilidad en USD
@@ -134,6 +138,12 @@ const STATS = [
     </dl>
   </section>
 
+  <!-- OPCIONES (las mismas de las cotizaciones) -->
+  <StayOptions />
+
+  <!-- PLANIFICADOR: ¿cuántas personas? -->
+  <TeamPlanner />
+
   <!-- SERVICIOS INCLUIDOS -->
   <section class="py-16 sm:py-24 bg-brand-black text-white" aria-labelledby="incluye-title">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -151,6 +161,9 @@ const STATS = [
       </div>
     </div>
   </section>
+
+  <!-- GALERÍA -->
+  <ComplexGallery />
 
   <!-- PORTAFOLIO -->
   {visibleCards.length > 0 && (
@@ -229,6 +242,9 @@ const STATS = [
       </div>
     </div>
   </section>
+
+  <!-- RECORRIDOS 3D -->
+  <VirtualTours />
 
   <!-- CÓMO TRABAJAMOS -->
   <section id="como-trabajamos" class="py-16 sm:py-24 bg-stone-950 text-white border-y border-stone-800/80">

@@ -1,0 +1,73 @@
+---
+/**
+ * Opciones de alojamiento: las mismas que se mandan en las cotizaciones
+ * (fuente única en lib/offer.ts). Sin precios: cada tarjeta lleva a cotizar
+ * con la opción precargada y, si hay, al recorrido 3D.
+ */
+import { STAY_OPTIONS, STAY_EXTRAS } from '../lib/offer';
+import { quoteUrl } from '../lib/contact';
+import SectionHeader from './ui/SectionHeader.astro';
+
+interface Props { id?: string; class?: string }
+const { id = 'opciones', class: className = '' } = Astro.props;
+---
+<section id={id} class={`relative py-16 sm:py-24 bg-brand-black text-white overflow-hidden ${className}`}>
+  <div class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[60rem] h-[60rem] rounded-full bg-brand-gold/[0.05] blur-3xl" aria-hidden="true"></div>
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <SectionHeader
+      subtitle="Opciones de alojamiento"
+      title="Elegí cómo alojar a tu equipo"
+      description="Casas, complejos completos o edificios en el centro. Las combinamos según cuántas personas sean y por cuánto tiempo."
+      align="center"
+    />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-7">
+      {STAY_OPTIONS.map((o, i) => (
+        <article class={`reveal reveal-delay-${i + 1} group flex flex-col rounded-3xl overflow-hidden bg-[#23231F] border border-white/[0.07] hover:border-brand-gold/40 transition-colors shadow-xl shadow-black/30`}>
+          <div class="relative h-56 sm:h-64 overflow-hidden">
+            <img src={o.image} alt={o.imageAlt} width="900" height="506" loading="lazy" decoding="async"
+              class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#23231F] via-[#23231F]/20 to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-[11px] uppercase tracking-[0.16em] text-stone-200">{o.eyebrow}</span>
+            <div class="absolute bottom-4 left-5 right-5">
+              <p class="text-xs uppercase tracking-[0.2em] font-bold text-brand-gold mb-1">{o.capacity}</p>
+              <h3 class="font-display text-3xl sm:text-[2.1rem] font-semibold leading-tight text-white">{o.title}</h3>
+            </div>
+          </div>
+          <div class="flex flex-col flex-1 p-5 sm:p-6">
+            <p class="text-stone-300 text-sm leading-relaxed mb-5">{o.summary}</p>
+            <ul class="space-y-2.5 mb-6">
+              {o.features.map((f) => (
+                <li class="flex items-start gap-3 text-sm text-stone-200">
+                  <i data-lucide={f.icon} class="w-4 h-4 mt-0.5 text-brand-gold shrink-0" aria-hidden="true"></i>
+                  <span>{f.label}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-auto flex flex-wrap gap-2.5">
+              <a href={quoteUrl(o.quoteName)} class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-brand-gold text-brand-black hover:bg-brand-gold-light text-xs sm:text-sm font-semibold uppercase tracking-wider transition-colors">Cotizar</a>
+              {o.tour && (
+                <a href={o.tour} target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-brand-gold/50 text-brand-gold hover:bg-brand-gold/15 hover:text-white text-xs sm:text-sm font-semibold uppercase tracking-wider transition-colors">
+                  <i data-lucide="scan-search" class="w-4 h-4" aria-hidden="true"></i> Tour 3D
+                </a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <ul class="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Opcionales y condiciones">
+      {STAY_EXTRAS.map((e) => (
+        <li class="reveal flex gap-3.5 p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.07]">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-brand-gold/12 border border-brand-gold/25 flex items-center justify-center">
+            <i data-lucide={e.icon} class="w-[18px] h-[18px] text-brand-gold" aria-hidden="true"></i>
+          </span>
+          <span>
+            <span class="block text-sm font-semibold text-white mb-0.5">{e.title}</span>
+            <span class="block text-[13px] leading-relaxed text-stone-400">{e.text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

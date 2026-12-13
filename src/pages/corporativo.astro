@@ -9,6 +9,8 @@ import ServicesIncluded from '../components/ServicesIncluded.astro';
 import HowWeWork from '../components/HowWeWork.astro';
 import CorporateFaq from '../components/CorporateFaq.astro';
 import QuoteForm from '../components/QuoteForm.astro';
+import StayOptions from '../components/StayOptions.astro';
+import TeamPlanner from '../components/TeamPlanner.astro';
 import { supabase, PUBLIC_TABLE } from '../lib/supabase';
 import type { Property } from '../lib/supabase';
 import { CONTACT, QUOTE_URL, waLink } from '../lib/contact';
@@ -72,6 +74,10 @@ const hayPropiedades = hayComplejos || hayEdificios;
     </div>
     <ServicesIncluded variant="strip" />
   </section>
+
+  <!-- Opciones de las cotizaciones: se ven aunque las propiedades de la base estén ocultas -->
+  <StayOptions id="opciones" />
+  <TeamPlanner />
 
   {hayPropiedades && (
   <div class="filter-bar">

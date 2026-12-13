@@ -1,0 +1,60 @@
+---
+/**
+ * Recorridos 3D (Matterport) con "fachada": hasta que el visitante toca
+ * "Recorrer", sólo se carga una foto. El visor de Matterport pesa varios MB,
+ * así que embeberlo directo haría lenta la página para todos.
+ *
+ * Videos de recorrido (los del teléfono): la idea es subirlos a YouTube como
+ * "no listados" y sumarlos acá con la misma fachada (miniatura + play).
+ */
+import { TOURS } from '../lib/offer';
+
+const ITEMS = [
+  { title: 'Casa en La Forestada', sub: 'Complejo de referencia · 2 dormitorios', poster: '/complejo-mamba1.webp', url: TOURS.forestada },
+  { title: 'Edificio Pampa III', sub: 'Centro de Añelo · hasta 78 personas', poster: '/edificio-pampa3.webp', url: TOURS.pampa3 },
+];
+---
+<section id="recorridos" class="py-16 sm:py-24 bg-stone-950 text-white border-y border-stone-800/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14 reveal">
+      <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Recorridos virtuales</span>
+      <h2 class="font-display text-4xl sm:text-5xl font-semibold leading-tight mt-3 mb-4">Recorré las unidades <em class="italic text-brand-gold font-normal">sin viajar a Añelo</em></h2>
+      <p class="text-stone-400">Caminá cada ambiente en 3D desde tu oficina antes de decidir.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-7">
+      {ITEMS.map((t, i) => (
+        <div class={`reveal reveal-delay-${i + 1} relative aspect-[16/10] rounded-3xl overflow-hidden border border-white/[0.08] bg-[#23231F] shadow-2xl shadow-black/40`} data-tour={t.url}>
+          <img src={t.poster} alt="" width="900" height="560" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold mb-1">{t.sub}</p>
+              <h3 class="font-display text-3xl sm:text-4xl font-semibold text-white">{t.title}</h3>
+            </div>
+            <div class="flex gap-2.5">
+              <button type="button" data-tour-load class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-brand-gold text-brand-black hover:bg-brand-gold-light font-semibold uppercase tracking-wider text-xs sm:text-sm transition-colors">
+                <i data-lucide="scan-search" class="w-4 h-4" aria-hidden="true"></i> Recorrer en 3D
+              </button>
+              <a href={t.url} target="_blank" rel="noopener" class="inline-flex items-center px-4 py-3 rounded-lg border border-white/25 text-white/90 hover:bg-white/10 text-xs sm:text-sm font-semibold uppercase tracking-wider" aria-label={`Abrir el recorrido de ${t.title} en una pestaña nueva`}>↗</a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <script is:inline>
+    document.querySelectorAll('[data-tour] [data-tour-load]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var box = b.closest('[data-tour]');
+        var f = document.createElement('iframe');
+        f.src = box.getAttribute('data-tour') + '&play=1&qs=1';
+        f.title = 'Recorrido virtual 3D';
+        f.allow = 'fullscreen; xr-spatial-tracking';
+        f.allowFullscreen = true;
+        f.className = 'absolute inset-0 w-full h-full border-0';
+        box.innerHTML = '';
+        box.appendChild(f);
+      });
+    });
+  </script>
+</section>

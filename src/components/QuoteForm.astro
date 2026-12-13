@@ -145,6 +145,8 @@ const label = 'block text-xs uppercase tracking-wider font-semibold text-stone-3
     if (pre && LABELS[pre]) interes.value = pre;
     var prop = q.get('propiedad');
     if (prop) form.querySelector('[name=mensaje]').value = 'Me interesa ' + prop + '. ';
+    var personas = parseInt(q.get('personas') || '', 10);
+    if (personas > 0) form.querySelector('[name=personas]').value = String(personas);
 
     function syncCorporate() {
       var on = interes.value === 'alquiler-corporativo';
