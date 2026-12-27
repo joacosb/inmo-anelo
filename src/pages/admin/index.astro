@@ -42,6 +42,7 @@ if (Astro.request.method === 'POST') {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin · Inmobiliaria Añelo</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -64,11 +65,12 @@ if (Astro.request.method === 'POST') {
       max-width: 380px;
     }
     .login-logo {
-      font-size: .7rem;
-      font-weight: 700;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: #c9a84c;
+      display: block;
+      height: 60px;
+      width: auto;
+      padding: 8px 12px;
+      background: #fff;
+      border-radius: 8px;
       margin-bottom: 1.5rem;
     }
     h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: .4rem; }
@@ -116,7 +118,7 @@ if (Astro.request.method === 'POST') {
 </head>
 <body>
   <div class="login-box">
-    <div class="login-logo">Inmobiliaria Añelo</div>
+    <img src="/logo-anelo.png" alt="Inmobiliaria Añelo" class="login-logo" width="463" height="123" />
     <h1>Panel Admin</h1>
     <p class="login-sub">Ingresá con tu cuenta de administrador</p>
     {loginError && <div class="error">{loginError}</div>}
