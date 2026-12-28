@@ -12,6 +12,7 @@ const { title, section = '' } = Astro.props;
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title} · Admin Inmobiliaria Añelo</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,27 +50,14 @@ const { title, section = '' } = Astro.props;
       align-items: center;
       gap: .75rem;
     }
-    .adm-brand-icon {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 6px rgba(201,168,76,.3));
-    }
-    .adm-sidebar-logo {
-      font-size: .65rem;
-      font-weight: 700;
-      letter-spacing: .22em;
-      text-transform: uppercase;
-      color: var(--brand-gold);
-      line-height: 1.1;
-    }
-    .adm-sidebar-name {
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: .04em;
-      line-height: 1.1;
+    /* El logo registrado es marrón sobre blanco: placa blanca, sin recolorear. */
+    .adm-brand-logo {
+      display: block;
+      height: 48px;
+      width: auto;
+      padding: 6px 10px;
+      background: #ffffff;
+      border-radius: 8px;
     }
     .adm-sidebar-sub {
       font-size: .56rem;
@@ -77,7 +65,7 @@ const { title, section = '' } = Astro.props;
       letter-spacing: .16em;
       text-transform: uppercase;
       color: rgba(255,255,255,.35);
-      margin-top: .15rem;
+      margin-top: .6rem;
     }
 
     /* ── NAV ── */
@@ -171,10 +159,8 @@ const { title, section = '' } = Astro.props;
   <div class="adm-layout">
     <aside class="adm-sidebar">
       <div class="adm-sidebar-brand">
-        <img src="/favicon.svg" alt="IA Logo" class="adm-brand-icon" width="36" height="36" />
         <div>
-          <div class="adm-sidebar-logo">Inmobiliaria</div>
-          <div class="adm-sidebar-name">AÑELO</div>
+          <img src="/logo-anelo.png" alt="Inmobiliaria Añelo" class="adm-brand-logo" width="463" height="123" />
           <div class="adm-sidebar-sub">Admin Panel</div>
         </div>
       </div>
