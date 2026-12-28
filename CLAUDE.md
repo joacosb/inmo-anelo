@@ -37,6 +37,8 @@ src/
       [slug].astro       — ficha pública con ListingDetail.astro en dark luxury
     invertir.astro       — estática
     nosotros.astro       — estática
+    404.astro            — página de error con el estilo del sitio (noindex)
+    sitemap-index.xml.ts — sitemap SSR desde la base: páginas públicas + fichas publicadas
     contacto.astro       — QuoteForm + canales de contacto (lee ?interes= y ?propiedad=)
     admin/
       index.astro        — login (POST → set cookie sb_token)
@@ -53,6 +55,7 @@ src/
     QuoteForm.astro      — formulario de cotización: arma el mensaje y lo abre en WhatsApp (o email)
     CorporateCard.astro  — tarjeta de propiedad corporativa (carrusel + modal de corporativo.astro)
     ServicesIncluded.astro, HowWeWork.astro, CorporateFaq.astro — bloques compartidos home/corporativo
+    FaqSchema.astro      — JSON-LD FAQPage; va junto a las preguntas visibles, con el mismo array
     Footer.astro         — pie de página unificado (sin mención de marcas secundarias)
     PropertyCard.astro   — tarjeta modular dark luxury (#242420). Soporta enlaces directos y hideStatus
     ListingsBrowser.astro— buscador de /venta/ y /alquiler/ con filtros oscuros y Leaflet
@@ -126,8 +129,21 @@ scripts/
 - **Copy**: sólo afirmaciones que la inmobiliaria ya publica (24 hs para cotizar, contrato mínimo
   de 1 mes, servicios incluidos, contrato a nombre de la empresa, capacidades de cada propiedad).
   Nada de precios, facturación u otros compromisos sin confirmarlos.
+- **Rentabilidad**: siempre "hasta 12% anual en USD", confirmado por la inmobiliaria. No usar rangos
+  (convivían 8–12, 9–12 y 10–12 según la página).
 - **Sin popups automáticos.** El de servicios que se abría a los 12 s se eliminó (tapaba la
   pantalla en mobile y Google penaliza los intersticiales).
+
+## SEO técnico
+
+- **Dominio canónico: con `www`** (Vercel redirige el pelado hacia ahí). Fuente única: `site` en
+  `astro.config.mjs`, que consumen Layout, ListingDetail y el sitemap. `public/robots.txt` es estático
+  y lo repite: si cambia uno, cambiar el otro.
+- **Sitemap**: al agregar una página pública, sumarla a `PAGES` en `sitemap-index.xml.ts`. Las fichas
+  salen solas. No volver a `@astrojs/sitemap`: no ve las rutas SSR con `[slug]` y listaba `/admin/`.
+- **FAQPage sólo donde la FAQ se ve**, vía `FaqSchema`. Nunca en Layout.
+- **Fotos**: los carruseles, el modal y la ficha precargan sólo las fotos vecinas y recién al
+  interactuar. No precargar álbumes enteros.
 
 ## Portafolio y Navegación Directa (Homepage `index.astro`)
 

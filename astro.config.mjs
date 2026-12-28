@@ -1,10 +1,11 @@
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://inmobiliariaanelo.com.ar',
+  // Con www: es el dominio que sirve Vercel (el pelado redirige acá). Si algún
+  // día se invierte la redirección, cambiar esto y public/robots.txt.
+  site: 'https://www.inmobiliariaanelo.com.ar',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],
@@ -25,11 +26,6 @@ export default defineConfig({
   image: {
     domains: ['qwhasgdxhvdavnofmisf.supabase.co'],
   },
-  integrations: [
-    sitemap({
-      i18n: { defaultLocale: 'es', locales: { es: 'es-AR' } },
-    }),
-  ],
   trailingSlash: 'always',
   build: {
     format: 'directory',

@@ -52,7 +52,7 @@ const jsonLd: Record<string, any> = {
   '@type': 'RealEstateListing',
   name: p.name,
   description: p.description ?? undefined,
-  url: new URL(`/${op}/${p.slug}/`, Astro.site ?? 'https://inmobiliariaanelo.com.ar').href,
+  url: new URL(`/${op}/${p.slug}/`, Astro.site).href,
   image: photos.map((u) => getImageUrl(u, { width: 1200 })),
   address: {
     '@type': 'PostalAddress',
@@ -287,9 +287,9 @@ if (showPrice) {
     display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     padding: .3rem .8rem; border-radius: 20px; color: #fff; margin-bottom: 1rem;
   }
-  .ld-badge.disponible { background: rgba(16,185,129,.92); }
+  .ld-badge.disponible { background: rgba(4,120,87,.95); }
   .ld-badge.parcialmente-ocupado { background: rgba(245,158,11,.92); color: #000; }
-  .ld-badge.ocupado { background: rgba(239,68,68,.92); }
+  .ld-badge.ocupado { background: rgba(185,28,28,.95); }
   .ld-price { font-size: 2.2rem; font-weight: 700; color: var(--gold, #c9a84c); line-height: 1.1; letter-spacing: -.01em; }
   .ld-expenses { font-size: .8rem; color: rgba(255,255,255,.5); margin-top: .3rem; }
   .ld-title { font-family: var(--font-display); font-size: 2rem; font-weight: 600; margin: 1rem 0 .6rem; line-height: 1.2; color: #ffffff; }
@@ -359,8 +359,12 @@ if (showPrice) {
 
 <!-- Leaflet auto-alojado (ver scripts/vendor-leaflet.mjs): mismo <script> clásico
      y bloqueante que antes, pero servido desde nuestro dominio y no desde unpkg. -->
-<link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
-<script is:inline src="/vendor/leaflet/leaflet.js"></script>
+{hasPoint && (
+  <>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+    <script is:inline src="/vendor/leaflet/leaflet.js"></script>
+  </>
+)}
 
 <script is:inline define:vars={{
   photos: photos.map((u) => getImageUrl(u, { width: 1200 })),
@@ -376,8 +380,14 @@ if (showPrice) {
     var idxEl = document.getElementById('ldIdx');
     var thumbs = Array.prototype.slice.call(document.querySelectorAll('.ld-thumb'));
 
-    // Precarga
-    photos.forEach(function (src) { var i = new Image(); i.src = src; });
+    // Precarga sólo las vecinas, y desde que alguien toca la galería: antes bajaba
+    // todas las fotos a 1200px al abrir la ficha.
+    function preload() {
+      [1, -1].forEach(function (n) { (new Image()).src = photos[(idx + n + photos.length) % photos.length]; });
+    }
+    ['pointerenter', 'touchstart', 'focusin'].forEach(function (ev) {
+      main.closest('.ld-gallery').addEventListener(ev, preload, { once: true, passive: true });
+    });
 
     function show(n) {
       idx = (n + photos.length) % photos.length;
@@ -388,6 +398,7 @@ if (showPrice) {
         main.style.objectPosition = positions[idx] || '50% 50%';
         main.style.opacity = '1';
       }, 90);
+      preload();
       if (idxEl) idxEl.textContent = idx + 1;
       thumbs.forEach(function (t, i) { t.classList.toggle('active', i === idx); });
     }

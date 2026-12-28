@@ -1,0 +1,19 @@
+---
+/**
+ * JSON-LD FAQPage. Va siempre junto a las preguntas que se ven en pantalla y
+ * con el mismo array: Google exige que el contenido marcado sea visible. Antes
+ * había un FAQPage fijo en Layout, en todas las páginas, con respuestas que no
+ * aparecían en ninguna y que contradecían a las publicadas.
+ */
+interface Props { items: { q: string; a: string }[] }
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: Astro.props.items.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

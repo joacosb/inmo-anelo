@@ -249,7 +249,8 @@ const hayPropiedades = hayComplejos || hayEdificios;
     opacity: 0; pointer-events: none; visibility: hidden;
     transition: opacity .25s, visibility .25s;
   }
-  .dm-overlay.open { opacity: 1; pointer-events: all; visibility: visible; }
+  /* visibility sin demora al abrir: si no, el botón de cerrar todavía no recibe foco */
+  .dm-overlay.open { opacity: 1; pointer-events: all; visibility: visible; transition: opacity .25s, visibility 0s; }
 
   .dm-inner {
     background: #1c1c1a;
@@ -466,7 +467,8 @@ const hayPropiedades = hayComplejos || hayEdificios;
 <script is:inline>
   // Sin define:vars: envolvería todo en una función y closeDM()/dmGo(), que
   // se llaman desde onclick="" en el HTML, dejarían de ser globales.
-  var WA_NUMBER = document.getElementById('detailModal').dataset.wa;
+  var dmModal = document.getElementById('detailModal');
+  var WA_NUMBER = dmModal.dataset.wa;
 
   // ── CARRUSEL DE CARD ──────────────────────────────────────
   document.querySelectorAll('.prop-img-wrap[data-images]').forEach(function(wrap) {
@@ -493,7 +495,11 @@ const hayPropiedades = hayComplejos || hayEdificios;
     preloaded[0] = true;
     function preloadImg(i) { if (preloaded[i]) return; preloaded[i] = true; (new Image()).src = imgs[i]; }
     function preloadWindow(c) { preloadImg((c+1)%imgs.length); preloadImg((c-1+imgs.length)%imgs.length); }
-    preloadWindow(0);
+    // Las vecinas se bajan recién cuando alguien apunta o toca la tarjeta: hacerlo al
+    // cargar traía 2 fotos extra por tarjeta, incluso las que nadie llega a ver.
+    ['pointerenter', 'touchstart', 'focusin'].forEach(function (ev) {
+      wrap.addEventListener(ev, function () { preloadWindow(idx); }, { once: true, passive: true });
+    });
 
     function go(n) {
       idx = (idx + n + imgs.length) % imgs.length;
@@ -530,15 +536,18 @@ const hayPropiedades = hayComplejos || hayEdificios;
   var dmLastCard = null;
   var dmActiveLayer = 'A';
 
-  function dmPreload(imgs) {
-    imgs.forEach(function(src) { (new Image()).src = src; });
+  // Sólo la anterior y la siguiente: bajar el álbum entero al abrir satura una
+  // conexión de celular y demora justo la foto que se está mirando.
+  function dmPreload() {
+    if (dmImgs.length < 2) return;
+    [1, -1].forEach(function (n) { (new Image()).src = dmImgs[(dmIdx + n + dmImgs.length) % dmImgs.length]; });
   }
 
   function openDM(card) {
     dmLastCard = card;
     dmImgs = JSON.parse(card.dataset.images || '[]');
     dmIdx  = 0;
-    dmPreload(dmImgs);
+    dmPreload();
 
     dmActiveLayer = 'A';
     var imgA = document.getElementById('dmImgA');
@@ -595,6 +604,7 @@ const hayPropiedades = hayComplejos || hayEdificios;
 
     document.getElementById('detailModal').classList.add('open');
     document.body.style.overflow = 'hidden';
+    dmModal.querySelector('.dm-close').focus();
   }
 
   var dmTouchStartX = 0;
@@ -616,8 +626,7 @@ const hayPropiedades = hayComplejos || hayEdificios;
     document.getElementById('detailModal').classList.remove('open');
     document.body.style.overflow = '';
     if (dmLastCard) {
-      dmLastCard.setAttribute('tabindex', '-1');
-      dmLastCard.focus({ preventScroll: true });
+      dmLastCard.querySelector('[data-open-detail]').focus({ preventScroll: true });
       dmLastCard = null;
     }
   }
@@ -646,6 +655,7 @@ const hayPropiedades = hayComplejos || hayEdificios;
     tmp.src = next;
     if (tmp.complete) swap();
 
+    dmPreload();
     document.querySelectorAll('.dm-dot').forEach(function(d, i) {
       d.classList.toggle('active', i === dmIdx);
     });
@@ -662,6 +672,14 @@ const hayPropiedades = hayComplejos || hayEdificios;
   document.addEventListener('keydown', function(e) {
     if (!document.getElementById('detailModal').classList.contains('open')) return;
     if (e.key === 'Escape') closeDM();
+    if (e.key === 'Tab') {   // el foco no sale del modal mientras está abierto
+      var f = Array.prototype.filter.call(dmModal.querySelectorAll('a[href], button'), function (el) { return el.offsetParent; });
+      var edge = e.shiftKey ? f[0] : f[f.length - 1];
+      if (document.activeElement === edge || !dmModal.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? f[f.length - 1] : f[0]).focus();
+      }
+    }
     if (e.key === 'ArrowLeft')  dmGo(-1);
     if (e.key === 'ArrowRight') dmGo(1);
   });

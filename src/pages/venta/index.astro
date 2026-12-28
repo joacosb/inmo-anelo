@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import ListingsBrowser from '../../components/ListingsBrowser.astro';
 import { supabase, PUBLIC_TABLE } from '../../lib/supabase';
+import { waLink } from '../../lib/contact';
 import type { Property } from '../../lib/supabase';
 
 let items: Property[] = [];
@@ -46,7 +47,7 @@ try {
     {items.length === 0 ? (
       <div class="lb-none">
         <p>Por el momento no tenemos propiedades publicadas en venta.</p>
-        <a class="lb-none-btn" href="https://wa.me/5492944486303?text=Hola,%20quiero%20consultar%20por%20propiedades%20en%20venta%20en%20A%C3%B1elo" target="_blank" rel="noopener">
+        <a class="lb-none-btn" href={waLink('Hola, quiero consultar por propiedades en venta en Añelo')} target="_blank" rel="noopener">
           Consultar por WhatsApp
         </a>
       </div>

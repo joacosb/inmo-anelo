@@ -1,0 +1,43 @@
+---
+// SSR como el resto: el navbar decide sus sublinks según lo publicado.
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import { QUOTE_URL, waLink } from '../lib/contact';
+
+const links = [
+  { href: '/corporativo/', title: 'Alojamiento para empresas', text: 'Casas, complejos y edificios para tu equipo' },
+  { href: '/venta/',       title: 'Comprar',                   text: 'Propiedades en venta en Añelo' },
+  { href: '/alquiler/',    title: 'Alquilar',                  text: 'Alquiler permanente' },
+];
+---
+<Layout
+  title="Página no encontrada - Inmobiliaria Añelo"
+  description="La página que buscás no existe o cambió de dirección."
+  pathname="/404/"
+  noindex={true}
+>
+  <section class="py-16 sm:py-24 bg-brand-black text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <span class="text-xs uppercase tracking-[0.25em] font-bold text-brand-gold">Error 404</span>
+        <h1 class="font-display text-[2.4rem] sm:text-6xl font-semibold leading-[1.08] tracking-tight mt-3 mb-4">No encontramos esa página</h1>
+        <p class="text-base sm:text-lg text-stone-300 leading-relaxed mb-8">Puede que el link esté mal escrito o que la página haya cambiado de dirección. Desde acá podés seguir:</p>
+      </div>
+      <ul class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class="block h-full p-5 bg-[#23231F] border border-white/[0.07] hover:border-brand-gold/40 rounded-xl transition-colors">
+              <span class="block font-display text-2xl font-semibold text-white">{l.title}</span>
+              <span class="block text-sm text-stone-300 mt-1">{l.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <Button variant="primary" size="lg" href={QUOTE_URL}>Cotizar alojamiento</Button>
+        <Button variant="whatsapp" size="lg" href={waLink('Hola, quisiera hacer una consulta.')} target="_blank" rel="noopener" data-track="404">Escribir por WhatsApp</Button>
+      </div>
+    </div>
+  </section>
+</Layout>

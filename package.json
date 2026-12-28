@@ -16,7 +16,6 @@
     "images:recompress": "node scripts/recompress-images.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.2.1",
     "@astrojs/vercel": "^10.0.7",
     "@supabase/supabase-js": "^2.106.0",
     "@tailwindcss/vite": "^4.3.3",

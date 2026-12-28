@@ -25,9 +25,9 @@ const SERVICES = [
 ---
 
 {variant === 'strip' ? (
-  <ul class="grid grid-cols-3 sm:grid-cols-9 bg-[#151513] border-y border-brand-gold/15" aria-label="Servicios incluidos">
+  <ul class="grid grid-cols-3 lg:grid-cols-9 bg-[#151513] border-y border-brand-gold/15" aria-label="Servicios incluidos">
     {SERVICES.map((s) => (
-      <li class="flex flex-col items-center justify-center gap-1.5 py-4 px-1 text-center text-[13px] text-stone-300 border-b border-r border-brand-gold/10 sm:border-b-0 [&:nth-child(3n)]:border-r-0 sm:[&:nth-child(3n)]:border-r sm:last:border-r-0 [&:nth-last-child(-n+3)]:border-b-0">
+      <li class="flex flex-col items-center justify-center gap-1.5 py-4 px-1 text-center text-[13px] text-stone-300 border-b border-r border-brand-gold/10 lg:border-b-0 [&:nth-child(3n)]:border-r-0 lg:[&:nth-child(3n)]:border-r lg:last:border-r-0 [&:nth-last-child(-n+3)]:border-b-0">
         <i data-lucide={s.icon} class="w-5 h-5 text-brand-gold" aria-hidden="true"></i>
         {s.label}
       </li>

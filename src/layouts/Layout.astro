@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { getImageUrl, getSrcSet } from '../lib/supabase';
+import { CONTACT } from '../lib/contact';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import ContactDock from '../components/ContactDock.astro';
@@ -15,20 +16,15 @@ export interface Props {
   heroImage?: string;
   /** Foto de fondo del hero en mobile (<769px) — se precarga en esos anchos. */
   heroImageMobile?: string;
+  /** Fuera de Google (404). Tampoco emite canonical. */
+  noindex?: boolean;
 }
 
-const { title, description, pathname, ogImage = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/hero/maria-i.webp', preloadHero = false, heroImage, heroImageMobile } = Astro.props;
-const site = 'https://inmobiliariaanelo.com.ar';
+const { title, description, pathname, ogImage = 'https://qwhasgdxhvdavnofmisf.supabase.co/storage/v1/object/public/property-images/hero/maria-i.webp', preloadHero = false, heroImage, heroImageMobile, noindex = false } = Astro.props;
+// Dominio público: sale de `site` en astro.config.mjs, que es la fuente única.
+const site = Astro.site!.origin;
 const canonical = site + pathname;
 const fullOg = ogImage.startsWith('http') ? ogImage : site + ogImage;
-
-const navItems = [
-  { href: '/', label: 'Inicio', match: '/' },
-  { href: '/corporativo/', label: 'Alquiler Corporativo', match: '/corporativo/' },
-  { href: '/invertir/', label: 'Invertir', match: '/invertir/' },
-  { href: '/nosotros/', label: 'Nosotros', match: '/nosotros/' },
-  { href: '/contacto/', label: 'Contacto', match: '/contacto/', cta: true },
-];
 ---
 <!DOCTYPE html>
 <html lang="es-AR">
@@ -49,9 +45,9 @@ const navItems = [
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="keywords" content="alquiler corporativo Añelo, inmobiliaria Añelo Neuquén, inversión Vaca Muerta, alquiler Oil Gas Neuquén, complejos corporativos Añelo, departamentos Añelo, inversión inmobiliaria Patagonia, alquiler empresas Vaca Muerta, Grupo Pampa inmobiliaria" />
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'} />
   <meta name="author" content="Inmobiliaria Añelo – Grupo Pampa" />
-  <link rel="canonical" href={canonical} />
+  {!noindex && <link rel="canonical" href={canonical} />}
 
   <!-- ═══ GOOGLE SEARCH CONSOLE ═══ -->
   <meta name="google-site-verification" content="l5EaZ3LATjVHVcCWjnhRTw3EuVLDahLNI5kPrpvQRmA" />
@@ -76,8 +72,6 @@ const navItems = [
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={fullOg} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Inmobiliaria Añelo, Vaca Muerta, Neuquén" />
 
   <!-- ═══ TWITTER / X CARD ═══ -->
@@ -92,15 +86,15 @@ const navItems = [
     "@graph": [
       {
         "@type": "RealEstateAgent",
-        "@id": "https://inmobiliariaanelo.com.ar/#organization",
+        "@id": `${site}/#organization`,
         "name": "Inmobiliaria Añelo",
         "alternateName": "Grupo Pampa Inmobiliaria",
-        "url": "https://inmobiliariaanelo.com.ar/",
-        "logo": { "@type": "ImageObject", "url": "https://inmobiliariaanelo.com.ar/logo-inmobiliaria-anelo.png" },
-        "image": "https://inmobiliariaanelo.com.ar/complejo-yellowstone.webp",
+        "url": `${site}/`,
+        "logo": { "@type": "ImageObject", "url": `${site}/logo-inmobiliaria-anelo.png` },
+        "image": `${site}/complejo-yellowstone.webp`,
         "description": "Inmobiliaria especializada en alquiler corporativo para empresas Oil & Gas e inversiones inmobiliarias en Añelo, Neuquén, Vaca Muerta. Complejos, edificios y unidades funcionales totalmente equipadas. +25 años de trayectoria en la Patagonia.",
-        "telephone": "+5492944486303",
-        "email": "grupopampanqn@gmail.com",
+        "telephone": CONTACT.phoneE164,
+        "email": CONTACT.email,
         "sameAs": ["https://www.instagram.com/inmobiliaria.anelo"],
         "address": {
           "@type": "PostalAddress",
@@ -125,28 +119,19 @@ const navItems = [
           "name": "Propiedades en Alquiler e Inversión – Vaca Muerta",
           "itemListElement": [
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Alquiler Corporativo Oil & Gas – Complejos de Casas", "description": "Complejos residenciales completos para personal de empresas Oil & Gas en Añelo, Neuquén." } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Inversión en Edificios – Vaca Muerta", "description": "Edificios de departamentos en el centro de Añelo. Retorno 9–12% anual en USD." } },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Inversión en Edificios – Vaca Muerta", "description": "Edificios de departamentos en el centro de Añelo. Retorno de hasta 12% anual en USD." } },
             { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Unidades Funcionales para Inversores", "description": "Departamentos individuales en Añelo desde USD 35.000. Gestión integral incluida." } }
           ]
         }
       },
       {
         "@type": "WebSite",
-        "@id": "https://inmobiliariaanelo.com.ar/#website",
-        "url": "https://inmobiliariaanelo.com.ar/",
+        "@id": `${site}/#website`,
+        "url": `${site}/`,
         "name": "Inmobiliaria Añelo",
         "description": "Alquiler corporativo e inversión inmobiliaria en Vaca Muerta, Añelo, Neuquén",
-        "publisher": { "@id": "https://inmobiliariaanelo.com.ar/#organization" },
+        "publisher": { "@id": `${site}/#organization` },
         "inLanguage": "es-AR"
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          { "@type": "Question", "name": "¿Cuánto cuesta alquilar un complejo corporativo en Añelo?", "acceptedAnswer": { "@type": "Answer", "text": "El precio depende del tamaño y tipo de complejo. Trabajamos con contratos corporativos en USD a nombre de la empresa operadora. Cotizá en menos de 24 horas completando el formulario." } },
-          { "@type": "Question", "name": "¿Qué retorno anual ofrece invertir en Vaca Muerta?", "acceptedAnswer": { "@type": "Answer", "text": "Las propiedades en Añelo, Neuquén ofrecen retornos del 10 al 12% anual en dólares, respaldados por contratos corporativos con empresas Oil & Gas de primer nivel." } },
-          { "@type": "Question", "name": "¿Qué incluye el alquiler corporativo?", "acceptedAnswer": { "@type": "Answer", "text": "Incluye gestión integral, servicios (electricidad, agua, gas, internet, DirecTV), mantenimiento y administración. La empresa operadora paga directamente en USD." } },
-          { "@type": "Question", "name": "¿Desde cuánto se puede invertir en propiedades en Añelo?", "acceptedAnswer": { "@type": "Answer", "text": "Se puede ingresar desde USD 35.000 en unidades funcionales individuales, hasta inversiones mayores en complejos o edificios completos." } }
-        ]
       }
     ]
   })} />

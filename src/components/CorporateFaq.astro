@@ -1,9 +1,10 @@
 ---
 /**
  * Preguntas frecuentes de empresas. Sólo con información que la inmobiliaria
- * ya publica (FAQ del JSON-LD de Layout y textos de /corporativo/).
+ * ya publica (textos de /corporativo/).
  */
 import { CONTACT } from '../lib/contact';
+import FaqSchema from './FaqSchema.astro';
 
 const FAQ = [
   { q: '¿Qué incluye el alquiler corporativo?', a: 'Gestión integral, servicios (electricidad, agua, gas, internet y DirecTV), mantenimiento y administración, sin cargo adicional. Las unidades se entregan amobladas.' },
@@ -15,6 +16,7 @@ const FAQ = [
 ];
 ---
 
+<FaqSchema items={FAQ} />
 <div class="divide-y divide-stone-800 border-y border-stone-800">
   {FAQ.map((f) => (
     <details class="group py-1">
